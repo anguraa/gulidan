@@ -5,10 +5,11 @@ import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { InteractiveLookbook } from './components/InteractiveLookbook';
 import { ProductCatalog } from './components/ProductCatalog';
-import { SocialAndB2BSection } from './components/SocialAndB2BSection';
+import { SocialAndTikTokSection } from './components/SocialAndTikTokSection';
 import { ProductModal } from './components/ProductModal';
 import { CartDrawer } from './components/CartDrawer';
 import { CheckoutModal } from './components/CheckoutModal';
+import { AuthModal } from './components/AuthModal';
 import { AdminPanel } from './components/AdminPanel';
 import { ToastContainer } from './components/ToastContainer';
 
@@ -22,13 +23,13 @@ const AppShell: React.FC = () => {
   });
 
   useEffect(() => {
-    const timer = setTimeout(() => setShowSplash(false), 950);
+    const timer = setTimeout(() => setShowSplash(false), 900);
     return () => clearTimeout(timer);
   }, []);
 
   return (
     <div className="min-h-screen bg-[#FAF7F4] text-[#191416] relative">
-      {/* Ultra-sleek Top Scroll Progress Bar */}
+      {/* Top Scroll Progress Bar */}
       <motion.div
         style={{ scaleX }}
         className="fixed top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#5B162C] via-[#A2405D] to-[#5B162C] origin-left z-50"
@@ -67,12 +68,13 @@ const AppShell: React.FC = () => {
         <HeroSection />
         <InteractiveLookbook />
         <ProductCatalog />
-        <SocialAndB2BSection />
+        <SocialAndTikTokSection />
       </main>
 
       <ProductModal />
       <CartDrawer />
       <CheckoutModal />
+      <AuthModal />
       <AdminPanel />
       <ToastContainer />
     </div>

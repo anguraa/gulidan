@@ -1,15 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
   CreditCard,
   Truck,
-  FileText,
-  Building2,
-  User,
   CheckCircle2,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { Order } from '../types/store';
@@ -21,27 +17,30 @@ export const CheckoutModal: React.FC = () => {
     cart,
     products,
     settings,
+    currentUser,
     placeOrder,
-    getEffectivePrice,
   } = useStore();
 
-  const [isB2B, setIsB2B] = useState(false);
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [city, setCity] = useState('თბილისი');
   const [address, setAddress] = useState('');
-  const [companyName, setCompanyName] = useState('');
-  const [taxId, setTaxId] = useState('');
   const [notes, setNotes] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<'card' | 'cod' | 'invoice'>(
-    'card'
-  );
+  const [paymentMethod, setPaymentMethod] = useState<'card' | 'cod'>('card');
   const [cardNumber, setCardNumber] = useState('');
   const [cardExpiry, setCardExpiry] = useState('');
   const [cardCvc, setCardCvc] = useState('');
   const [completedOrder, setCompletedOrder] = useState<Order | null>(null);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (currentUser && isCheckoutOpen) {
+      if (!customerName) setCustomerName(currentUser.name);
+      if (!email) setEmail(currentUser.email);
+      if (!phone && currentUser.phone) setPhone(currentUser.phone);
+    }
+  }, [currentUser, isCheckoutOpen]);
 
   if (!isCheckoutOpen) return null;
 
@@ -49,13 +48,12 @@ export const CheckoutModal: React.FC = () => {
     .map((item) => {
       const product = products.find((p) => p.id === item.productId);
       if (!product) return null;
-      const unitPrice = getEffectivePrice(product, item.quantity, isB2B);
       return {
         productId: product.id,
         name: product.name,
         size: item.size,
         quantity: item.quantity,
-        unitPrice,
+        unitPrice: product.price,
         image: product.image,
       };
     })
@@ -77,10 +75,6 @@ export const CheckoutModal: React.FC = () => {
       setError('გთხოვთ შეავსოთ სახელი, ტელეფონი და მისამართი.');
       return;
     }
-    if (isB2B && (!companyName.trim() || !taxId.trim())) {
-      setError('B2B შეკვეთისთვის მიუთითეთ კომპანიის სახელი და ს/კ.');
-      return;
-    }
     if (detailedItems.length === 0) {
       setError('კალათა ცარიელია.');
       return;
@@ -93,9 +87,6 @@ export const CheckoutModal: React.FC = () => {
       email: email.trim() || 'client@gulidan.ge',
       city,
       address: address.trim(),
-      isB2B,
-      companyName: isB2B ? companyName.trim() : undefined,
-      taxId: isB2B ? taxId.trim() : undefined,
       paymentMethod,
       items: detailedItems,
       subtotal,
@@ -128,7 +119,7 @@ export const CheckoutModal: React.FC = () => {
           exit={{ opacity: 0, scale: 0.95, y: 16 }}
           transition={{ type: 'spring', stiffness: 360, damping: 28 }}
           onClick={(e) => e.stopPropagation()}
-          className="relative w-full max-w-4xl rounded-[2rem] bg-[#FAF7F4] shadow-[0_32px_90px_rgba(0,0,0,0.3)] border border-white/80 overflow-hidden my-auto max-h-[92vh] flex flex-col"
+          className="relative w-full max-w-4xl rounded-[2.2rem] bg-[#FAF7F4] shadow-[0_32px_90px_rgba(0,0,0,0.3)] border border-white/80 overflow-hidden my-auto max-h-[92vh] flex flex-col"
         >
           {/* Header */}
           <div className="flex items-center justify-between px-6 sm:px-8 py-5 bg-white border-b border-[#5B162C]/10">
@@ -176,8 +167,7 @@ export const CheckoutModal: React.FC = () => {
                   მადლობა, გულიდან! ♥
                 </h4>
                 <p className="text-sm text-[#5C5155]">
-                  შენი შეკვეთა წარმატებით მიღებულია და უკვე ასახულია ადმინ
-                  პანელში.
+                  შენი შეკვეთა წარმატებით მიღებულია. მალე დაგიკავშირდებით!
                 </p>
 
                 <div className="p-4 rounded-2xl bg-white border border-[#5B162C]/12 text-left space-y-2 text-sm">
@@ -215,74 +205,6 @@ export const CheckoutModal: React.FC = () => {
               >
                 {/* Left Form */}
                 <div className="lg:col-span-7 space-y-6">
-                  {/* B2C / B2B Mode Switch */}
-                  <div className="grid grid-cols-2 gap-2.5 p-1.5 rounded-2xl bg-white border border-[#5B162C]/12">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsB2B(false);
-                        if (paymentMethod === 'invoice') setPaymentMethod('card');
-                      }}
-                      className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                        !isB2B
-                          ? 'bg-[#5B162C] text-white shadow-sm'
-                          : 'text-[#5C5155] hover:text-[#5B162C]'
-                      }`}
-                    >
-                      <User className="w-4 h-4" />
-                      <span>ფიზიკური პირი</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsB2B(true);
-                        setPaymentMethod('invoice');
-                      }}
-                      className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                        isB2B
-                          ? 'bg-[#5B162C] text-white shadow-sm'
-                          : 'text-[#5C5155] hover:text-[#5B162C]'
-                      }`}
-                    >
-                      <Building2 className="w-4 h-4" />
-                      <span>კომპანია (B2B)</span>
-                    </button>
-                  </div>
-
-                  {isB2B && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-4 rounded-2xl bg-[#5B162C]/6 border border-[#5B162C]/15"
-                    >
-                      <div>
-                        <label className="block text-xs font-semibold text-[#5B162C] mb-1">
-                          კომპანიის დასახელება *
-                        </label>
-                        <input
-                          type="text"
-                          value={companyName}
-                          onChange={(e) => setCompanyName(e.target.value)}
-                          placeholder="შპს ..."
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#5B162C]/15 text-sm focus:outline-none focus:border-[#5B162C]"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold text-[#5B162C] mb-1">
-                          საიდენტიფიკაციო კოდი *
-                        </label>
-                        <input
-                          type="text"
-                          value={taxId}
-                          onChange={(e) => setTaxId(e.target.value)}
-                          placeholder="405XXXXXX"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#5B162C]/15 text-sm focus:outline-none focus:border-[#5B162C]"
-                        />
-                      </div>
-                    </motion.div>
-                  )}
-
-                  {/* Contact & Delivery */}
                   <div className="space-y-3.5">
                     <h4 className="font-semibold text-sm text-[#191416]">
                       1. საკონტაქტო და მიწოდების მონაცემები
@@ -293,26 +215,26 @@ export const CheckoutModal: React.FC = () => {
                         value={customerName}
                         onChange={(e) => setCustomerName(e.target.value)}
                         placeholder="სახელი და გვარი *"
-                        className="w-full px-4 py-3 rounded-xl bg-white border border-[#5B162C]/12 text-sm focus:outline-none focus:border-[#5B162C]"
+                        className="w-full px-4 py-3 rounded-2xl bg-white border border-[#5B162C]/12 text-sm focus:outline-none focus:border-[#5B162C]"
                       />
                       <input
                         type="tel"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="ტელეფონი (+995 5XX...) *"
-                        className="w-full px-4 py-3 rounded-xl bg-white border border-[#5B162C]/12 text-sm focus:outline-none focus:border-[#5B162C]"
+                        className="w-full px-4 py-3 rounded-2xl bg-white border border-[#5B162C]/12 text-sm focus:outline-none focus:border-[#5B162C]"
                       />
                       <input
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="ელ. ფოსტა"
-                        className="w-full px-4 py-3 rounded-xl bg-white border border-[#5B162C]/12 text-sm focus:outline-none focus:border-[#5B162C]"
+                        className="w-full px-4 py-3 rounded-2xl bg-white border border-[#5B162C]/12 text-sm focus:outline-none focus:border-[#5B162C]"
                       />
                       <select
                         value={city}
                         onChange={(e) => setCity(e.target.value)}
-                        className="w-full px-4 py-3 rounded-xl bg-white border border-[#5B162C]/12 text-sm focus:outline-none focus:border-[#5B162C]"
+                        className="w-full px-4 py-3 rounded-2xl bg-white border border-[#5B162C]/12 text-sm focus:outline-none focus:border-[#5B162C]"
                       >
                         <option value="თბილისი">თბილისი</option>
                         <option value="ბათუმი">ბათუმი</option>
@@ -326,14 +248,14 @@ export const CheckoutModal: React.FC = () => {
                       value={address}
                       onChange={(e) => setAddress(e.target.value)}
                       placeholder="ზუსტი მისამართი (ქუჩა, კორპუსი, ბინა) *"
-                      className="w-full px-4 py-3 rounded-xl bg-white border border-[#5B162C]/12 text-sm focus:outline-none focus:border-[#5B162C]"
+                      className="w-full px-4 py-3 rounded-2xl bg-white border border-[#5B162C]/12 text-sm focus:outline-none focus:border-[#5B162C]"
                     />
                     <input
                       type="text"
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
                       placeholder="კომენტარი კურიერისთვის (არასავალდებულო)"
-                      className="w-full px-4 py-3 rounded-xl bg-white border border-[#5B162C]/12 text-sm focus:outline-none focus:border-[#5B162C]"
+                      className="w-full px-4 py-3 rounded-2xl bg-white border border-[#5B162C]/12 text-sm focus:outline-none focus:border-[#5B162C]"
                     />
                   </div>
 
@@ -342,19 +264,16 @@ export const CheckoutModal: React.FC = () => {
                     <h4 className="font-semibold text-sm text-[#191416]">
                       2. გადახდის მეთოდი
                     </h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div className="grid grid-cols-2 gap-3">
                       {[
                         { id: 'card', label: 'ბარათით გადახდა', icon: CreditCard },
-                        { id: 'cod', label: 'კურიერთან', icon: Truck },
-                        { id: 'invoice', label: 'B2B ინვოისი', icon: FileText },
+                        { id: 'cod', label: 'კურიერთან გადახდა', icon: Truck },
                       ].map((m) => (
                         <button
                           key={m.id}
                           type="button"
-                          onClick={() =>
-                            setPaymentMethod(m.id as 'card' | 'cod' | 'invoice')
-                          }
-                          className={`flex items-center gap-2 p-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+                          onClick={() => setPaymentMethod(m.id as 'card' | 'cod')}
+                          className={`flex items-center justify-center gap-2 p-3.5 rounded-2xl border text-xs font-semibold transition-all cursor-pointer ${
                             paymentMethod === m.id
                               ? 'bg-[#5B162C] text-white border-[#5B162C] shadow-sm'
                               : 'bg-white text-[#4C4145] border-[#5B162C]/15 hover:border-[#5B162C]'
@@ -394,7 +313,7 @@ export const CheckoutModal: React.FC = () => {
                   </div>
 
                   {error && (
-                    <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
+                    <div className="p-3 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
                       {error}
                     </div>
                   )}
@@ -403,17 +322,9 @@ export const CheckoutModal: React.FC = () => {
                 {/* Right Order Summary */}
                 <div className="lg:col-span-5">
                   <div className="p-5 rounded-3xl bg-white border border-[#5B162C]/10 shadow-sm space-y-4 sticky top-4">
-                    <div className="flex items-center justify-between">
-                      <h4 className="font-serif-ka text-lg font-bold text-[#191416]">
-                        შეკვეთის შეჯამება
-                      </h4>
-                      {isB2B && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-                          <Sparkles className="w-3 h-3" />
-                          B2B ფასები
-                        </span>
-                      )}
-                    </div>
+                    <h4 className="font-serif-ka text-lg font-bold text-[#191416]">
+                      შეკვეთის შეჯამება
+                    </h4>
 
                     <div className="space-y-3 max-h-60 overflow-y-auto pr-1">
                       {detailedItems.map((item) => (
@@ -424,7 +335,7 @@ export const CheckoutModal: React.FC = () => {
                           <img
                             src={item.image}
                             alt={item.name}
-                            className="w-12 h-14 rounded-lg object-cover bg-[#F3ECE4]"
+                            className="w-12 h-14 rounded-xl object-cover bg-[#F3ECE4]"
                           />
                           <div className="flex-1 min-w-0">
                             <div className="text-xs font-semibold text-[#191416] truncate">

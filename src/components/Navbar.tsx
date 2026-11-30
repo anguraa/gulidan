@@ -1,27 +1,59 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ShoppingBag, Heart, ShieldCheck, Menu, X } from 'lucide-react';
+import { ShoppingBag, Heart, ShieldCheck, User, Menu, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 
+const NAV_LINKS = [
+  { id: 'lookbook', label: 'ლუქბუქი' },
+  { id: 'catalog', label: 'კოლექცია' },
+  { id: 'tiktok-reels', label: 'ვიდეოები' },
+  { id: 'social', label: 'სოციალური' },
+];
+
 export const Navbar: React.FC = () => {
-  const { cart, wishlist, settings, setIsCartOpen, setIsAdminOpen } = useStore();
+  const {
+    cart,
+    wishlist,
+    settings,
+    currentUser,
+    setIsCartOpen,
+    setIsAdminOpen,
+    setIsAuthOpen,
+  } = useStore();
+
   const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>('top');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 28);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 28);
+
+      // Track active section for silky animated nav pill
+      const scrollPos = window.scrollY + 240;
+      let current = 'top';
+      for (const link of NAV_LINKS) {
+        const el = document.getElementById(link.id);
+        if (el && el.offsetTop <= scrollPos) {
+          current = link.id;
+        }
+      }
+      setActiveSection(current);
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const navLinks = [
-    { href: '#lookbook', label: 'ლუქბუქი' },
-    { href: '#catalog', label: 'კოლექცია' },
-    { href: '#b2b', label: 'B2B შეკვეთა' },
-    { href: '#social', label: 'სოციალური' },
-  ];
+  const scrollToSection = (id: string) => {
+    setActiveSection(id);
+    setMobileMenuOpen(false);
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   return (
     <motion.header
@@ -29,24 +61,26 @@ export const Navbar: React.FC = () => {
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-500 ${
-        scrolled
-          ? 'py-2.5 px-4 sm:px-6'
-          : 'py-4 px-4 sm:px-8'
+        scrolled ? 'py-2.5 px-4 sm:px-6' : 'py-4 px-4 sm:px-8'
       }`}
     >
       <div
         className={`mx-auto max-w-7xl rounded-full transition-all duration-500 ${
           scrolled
-            ? 'bg-white/82 backdrop-blur-xl shadow-[0_10px_40px_rgba(91,22,44,0.08)] border border-[#5B162C]/10 px-5 py-2.5'
-            : 'bg-white/60 backdrop-blur-md border border-white/60 px-5 py-3'
+            ? 'bg-white/86 backdrop-blur-xl shadow-[0_12px_40px_rgba(91,22,44,0.09)] border border-[#5B162C]/10 px-5 py-2.5'
+            : 'bg-white/65 backdrop-blur-md border border-white/70 px-5 py-3'
         }`}
       >
         <div className="flex items-center justify-between gap-4">
           {/* Brand Logo */}
-          <a href="#top" className="flex items-center gap-3 group">
+          <button
+            onClick={() => scrollToSection('top')}
+            className="flex items-center gap-3 group cursor-pointer"
+          >
             <motion.div
-              whileHover={{ scale: 1.08, rotate: -4 }}
-              transition={{ type: 'spring', stiffness: 400, damping: 18 }}
+              whileHover={{ scale: 1.12, rotate: -6 }}
+              whileTap={{ scale: 0.94 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 18 }}
               className="relative w-10 h-10 rounded-full bg-white shadow-sm border border-[#5B162C]/15 flex items-center justify-center overflow-hidden"
             >
               <img
@@ -55,7 +89,7 @@ export const Navbar: React.FC = () => {
                 className="w-8 h-8 object-contain logo-multiply"
               />
             </motion.div>
-            <div className="flex flex-col">
+            <div className="flex flex-col text-left">
               <span className="font-serif-ka text-xl font-bold tracking-tight text-[#5B162C] leading-none">
                 {settings.brandName}
               </span>
@@ -63,39 +97,68 @@ export const Navbar: React.FC = () => {
                 Georgian Design
               </span>
             </div>
-          </a>
+          </button>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1">
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="relative px-4 py-2 text-sm font-medium text-[#2E2528] hover:text-[#5B162C] transition-colors rounded-full hover:bg-[#5B162C]/5"
-              >
-                {link.label}
-              </a>
-            ))}
+          {/* Desktop Navigation with Silky Shared-Layout Active Pill */}
+          <nav className="hidden md:flex items-center gap-1 bg-[#FAF7F4]/70 p-1 rounded-full border border-[#5B162C]/8">
+            {NAV_LINKS.map((link) => {
+              const isActive = activeSection === link.id;
+              return (
+                <button
+                  key={link.id}
+                  onClick={() => scrollToSection(link.id)}
+                  className={`relative px-4 py-2 text-sm font-medium rounded-full transition-colors cursor-pointer ${
+                    isActive
+                      ? 'text-white'
+                      : 'text-[#2E2528] hover:text-[#5B162C]'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="navActivePill"
+                      transition={{
+                        type: 'spring',
+                        stiffness: 420,
+                        damping: 32,
+                      }}
+                      className="absolute inset-0 rounded-full bg-[#5B162C] shadow-[0_6px_18px_rgba(91,22,44,0.28)] z-0"
+                    />
+                  )}
+                  <span className="relative z-10">{link.label}</span>
+                </button>
+              );
+            })}
           </nav>
 
           {/* Actions */}
           <div className="flex items-center gap-2">
-            {/* Admin Panel Trigger */}
+            {/* Customer Auth Button */}
             <motion.button
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.96 }}
-              onClick={() => setIsAdminOpen(true)}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold text-[#5B162C] bg-[#5B162C]/8 hover:bg-[#5B162C]/15 transition-colors cursor-pointer"
-              title="ადმინ პანელი"
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => setIsAuthOpen(true)}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold text-[#2E2528] bg-white/90 border border-[#5B162C]/15 hover:border-[#5B162C] hover:text-[#5B162C] transition-colors cursor-pointer"
             >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>ადმინი</span>
+              <User className="w-3.5 h-3.5 text-[#5B162C]" />
+              <span>{currentUser ? currentUser.name.split(' ')[0] : 'შესვლა'}</span>
+            </motion.button>
+
+            {/* Discreet Admin Panel Trigger (for store owners) */}
+            <motion.button
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.92 }}
+              onClick={() => setIsAdminOpen(true)}
+              className="hidden sm:inline-flex items-center justify-center p-2.5 rounded-full text-[#5B162C] bg-[#5B162C]/8 hover:bg-[#5B162C]/16 transition-colors cursor-pointer"
+              title="ადმინ პანელი"
+              aria-label="ადმინ პანელი"
+            >
+              <ShieldCheck className="w-4 h-4" />
             </motion.button>
 
             {/* Wishlist Counter */}
-            <a
-              href="#catalog"
-              className="relative p-2.5 rounded-full text-[#2E2528] hover:text-[#5B162C] hover:bg-[#5B162C]/8 transition-colors"
+            <button
+              onClick={() => scrollToSection('catalog')}
+              className="relative p-2.5 rounded-full text-[#2E2528] hover:text-[#5B162C] hover:bg-[#5B162C]/8 transition-colors cursor-pointer"
               title="რჩეულები"
             >
               <Heart className="w-4.5 h-4.5" />
@@ -109,7 +172,7 @@ export const Navbar: React.FC = () => {
                   {wishlist.length}
                 </motion.span>
               )}
-            </a>
+            </button>
 
             {/* Cart Button */}
             <motion.button
@@ -157,16 +220,25 @@ export const Navbar: React.FC = () => {
               className="md:hidden overflow-hidden border-t border-[#5B162C]/10 mt-3 pt-3 pb-1"
             >
               <div className="flex flex-col gap-1">
-                {navLinks.map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="px-4 py-2.5 rounded-2xl text-sm font-medium text-[#191416] hover:bg-[#5B162C]/8 hover:text-[#5B162C]"
+                {NAV_LINKS.map((link) => (
+                  <button
+                    key={link.id}
+                    onClick={() => scrollToSection(link.id)}
+                    className="px-4 py-2.5 rounded-2xl text-sm font-medium text-left text-[#191416] hover:bg-[#5B162C]/8 hover:text-[#5B162C]"
                   >
                     {link.label}
-                  </a>
+                  </button>
                 ))}
+                <button
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setIsAuthOpen(true);
+                  }}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-semibold text-[#191416] hover:bg-[#5B162C]/8 text-left"
+                >
+                  <User className="w-4 h-4 text-[#5B162C]" />
+                  <span>{currentUser ? currentUser.name : 'ავტორიზაცია'}</span>
+                </button>
                 <button
                   onClick={() => {
                     setMobileMenuOpen(false);

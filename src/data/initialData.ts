@@ -12,12 +12,12 @@ export const INITIAL_SETTINGS: StoreSettings = {
   tagline: 'ქართული დიზაინითა და სიყვარულით შექმნილი ტანსაცმელი და ჩანთები',
   tiktokUrl: SOCIAL_LINKS.tiktok,
   instagramUrl: SOCIAL_LINKS.instagram,
+  tiktokVideoUrls: [],
   phone: '+995 599 12 34 56',
   email: 'hello@gulidan.ge',
   city: 'თბილისი, საქართველო',
   shippingFee: 7,
   freeShippingThreshold: 150,
-  b2bDiscountPercent: 18,
   promoCode: 'GULIDAN10',
   promoDiscountPercent: 10,
 };
@@ -30,8 +30,6 @@ export const INITIAL_PRODUCTS: Product[] = [
     category: 'tshirts',
     price: 115,
     oldPrice: 135,
-    b2bPrice: 92,
-    b2bMinQty: 10,
     description:
       'პრემიუმ ხარისხის 100% ბამბის ოვერსაიზ სვითშერთი/მაისური, ზურგზე საავტორო ილუსტრაციითა და ქართული კალიგრაფიული წარწერით.',
     story: 'შექმნილია თბილისში — გულიდან გულამდე, მათთვის ვისაც ვარსკვლავების ენა ესმის.',
@@ -42,8 +40,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 24,
     featured: true,
     badge: 'ბესტსელერი',
-    hotspot: { x: 53, y: 63, label: 'სვითშერთი' },
     material: '100% ორგანული ბამბა, 320 გ/მ²',
+    pairedProductId: 'prod-little-prince-bag',
   },
   {
     id: 'prod-little-prince-bag',
@@ -51,8 +49,6 @@ export const INITIAL_PRODUCTS: Product[] = [
     subtitle: 'საავტორო პრინტი და „გულიდან“ ლოგო',
     category: 'bags',
     price: 45,
-    b2bPrice: 34,
-    b2bMinQty: 15,
     description:
       'მყარი, გამძლე ტილოს ეკო ჩანთა „გულიდან“-ის საფირმო გულის ლოგოთი და პატარა პრინცის ილუსტრაციით. იდეალურია ყოველდღიური სტილისთვის.',
     story: 'მსუბუქი, ტევადი და უნიკალური ქართული ესთეტიკით გაფორმებული ჩანთა.',
@@ -63,8 +59,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 38,
     featured: true,
     badge: 'ახალი',
-    hotspot: { x: 29, y: 79, label: 'ჩანთა' },
     material: '100% მკვრივი ბამბის ტილო, 280 გ/მ²',
+    pairedProductId: 'prod-little-prince-shirt',
   },
   {
     id: 'prod-sky-blue-shirt',
@@ -73,8 +69,6 @@ export const INITIAL_PRODUCTS: Product[] = [
     category: 'tshirts',
     price: 115,
     oldPrice: 130,
-    b2bPrice: 92,
-    b2bMinQty: 10,
     description:
       'ცისფერი ოვერსაიზ მაისური/სვითშერთი, გულმკერდზე „გულიდან“-ის ბორდოსფერი ლოგოთი და ზურგზე შთამბეჭდავი ქართული ხელნაწერი ტექსტით.',
     story: 'წინა მხარეს მინიმალისტური გულის სიმბოლო, ზურგზე კი მთელი სიყვარულის ისტორია.',
@@ -86,7 +80,6 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 19,
     featured: true,
     badge: 'ლიმიტირებული',
-    hotspot: { x: 54, y: 58, label: 'სვითშერთი' },
     material: '100% ორგანული ბამბა, რბილი შიდა ფაქტურა',
   },
   {
@@ -95,8 +88,6 @@ export const INITIAL_PRODUCTS: Product[] = [
     subtitle: 'ასომთავრული და მხედრული ვერტიკალური შრიფტი',
     category: 'tshirts',
     price: 110,
-    b2bPrice: 88,
-    b2bMinQty: 10,
     description:
       'ელეგანტური კრემისფერი სვითშერთი, რომლის ზურგზეც ვერტიკალურად არის დატანილი ქართული დამწერლობის ულამაზესი ბორდოსფერი კომპოზიცია.',
     story: 'საქართველოს მატიანეს შთაგონებით — უძველესი ქართული ასოების თანამედროვე ინტერპრეტაცია.',
@@ -107,7 +98,6 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 31,
     featured: true,
     badge: 'საფირმო',
-    hotspot: { x: 48, y: 69, label: 'მაისური' },
     material: '100% ორგანული ბამბა, პრემიუმ ბეჭდვა',
   },
   {
@@ -116,8 +106,6 @@ export const INITIAL_PRODUCTS: Product[] = [
     subtitle: 'ვერტიკალური ქართული კალიგრაფია',
     category: 'tshirts',
     price: 110,
-    b2bPrice: 88,
-    b2bMinQty: 10,
     description:
       'გამორჩეული, თბილი ვარდისფერი სვითშერთი ბორდოსფერი ქართული კალიგრაფიული ასოებით. თავისუფალი ოვერსაიზ ჭრილი მაქსიმალური კომფორტისთვის.',
     story: 'ფერი, რომელიც განწყობას ქმნის და ქართული წარწერა, რომელიც გულიდან მოდის.',
@@ -127,8 +115,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     sizes: ['XS', 'S', 'M', 'L', 'XL'],
     stock: 16,
     featured: true,
-    hotspot: { x: 52, y: 68, label: 'სვითშერთი' },
     material: '100% ორგანული ბამბა, 320 გ/მ²',
+    pairedProductId: 'prod-white-calligraphy-bag',
   },
   {
     id: 'prod-white-calligraphy-bag',
@@ -137,8 +125,6 @@ export const INITIAL_PRODUCTS: Product[] = [
     category: 'bags',
     price: 42,
     oldPrice: 50,
-    b2bPrice: 32,
-    b2bMinQty: 15,
     description:
       'სუფთა თეთრი ტილოს ჩანთა ბორდოსფერი ქართული კალიგრაფიით და „გულიდან“-ის გულის ლოგოთი. იდეალურად ერწყმის ნებისმიერ ყოველდღიურ ლუქს.',
     story: 'სადა, დახვეწილი და გამძლე — შექმნილი ყოველდღიური თავგადასავლებისთვის.',
@@ -149,8 +135,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 42,
     featured: true,
     badge: 'ტოპ არჩევანი',
-    hotspot: { x: 32, y: 81, label: 'ჩანთა' },
     material: '100% მკვრივი ბამბის ტილო',
+    pairedProductId: 'prod-pink-vertical-shirt',
   },
   {
     id: 'prod-pink-hearts-shirt',
@@ -158,8 +144,6 @@ export const INITIAL_PRODUCTS: Product[] = [
     subtitle: 'ბორდოსფერი გულების კომპოზიცია',
     category: 'tshirts',
     price: 115,
-    b2bPrice: 92,
-    b2bMinQty: 10,
     description:
       'რომანტიკული ვარდისფერი ოვერსაიზ სვითშერთი ღვინისფერი გულების არტ-პრინტითა და დახვეწილი ტიპოგრაფიით. ნაზი და სუნთქვადი ქსოვილი.',
     story: 'გულწრფელი ემოცია, რომელიც ყველა ნაბიჯზე შენთან ერთად არის.',
@@ -170,7 +154,6 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 14,
     featured: false,
     badge: 'რომანტიკული',
-    hotspot: { x: 48, y: 76, label: 'სვითშერთი' },
     material: '100% ორგანული ბამბა, 320 გ/მ²',
   },
 ];
@@ -180,22 +163,54 @@ export const INITIAL_LOOKBOOK: LookbookScene[] = [
     id: 'scene-prince-duo',
     title: 'მილიონ ვარსკვლავში',
     location: 'თბილისის ხედი',
-    caption: 'მიიტანე მაუსი სვითშერთზე ან ჩანთაზე — ფასი და აღწერა მომენტალურად გამოჩნდება',
+    caption: 'დააკლიკე მაისურს ან ჩანთას — გაიხსნება სრული დეტალების პანელი',
     image: './photos/939310017_1725219552641183_7734996386125066983_n.jpg',
-    hotspots: [
-      { id: 'hs-1', productId: 'prod-little-prince-shirt', x: 53, y: 60, tag: 'მაისური' },
-      { id: 'hs-2', productId: 'prod-little-prince-bag', x: 29, y: 78, tag: 'ჩანთა' },
+    zones: [
+      {
+        id: 'zn-prince-shirt',
+        productId: 'prod-little-prince-shirt',
+        tag: 'მაისური',
+        left: 38,
+        top: 42,
+        width: 40,
+        height: 46,
+      },
+      {
+        id: 'zn-prince-bag',
+        productId: 'prod-little-prince-bag',
+        tag: 'ჩანთა',
+        left: 16,
+        top: 63,
+        width: 24,
+        height: 33,
+      },
     ],
   },
   {
     id: 'scene-pink-duo',
     title: 'მიყვარხარ — დუეტი',
     location: 'საქართველოს მატიანე',
-    caption: 'ერთ ფოტოზე ორივე ნივთი ინტერაქტიულია — აღმოაჩინე მაისურიც და ჩანთაც',
+    caption: 'მაისური და ეკო ჩანთა ერთ ლუქში — მიიტანე მაუსი სასურველზე',
     image: './photos/938561793_1459100163054406_4057238954065044431_n.jpg',
-    hotspots: [
-      { id: 'hs-3', productId: 'prod-pink-vertical-shirt', x: 53, y: 68, tag: 'მაისური' },
-      { id: 'hs-4', productId: 'prod-white-calligraphy-bag', x: 32, y: 80, tag: 'ჩანთა' },
+    zones: [
+      {
+        id: 'zn-pink-shirt',
+        productId: 'prod-pink-vertical-shirt',
+        tag: 'მაისური',
+        left: 39,
+        top: 52,
+        width: 34,
+        height: 40,
+      },
+      {
+        id: 'zn-white-bag',
+        productId: 'prod-white-calligraphy-bag',
+        tag: 'ჩანთა',
+        left: 19,
+        top: 69,
+        width: 24,
+        height: 29,
+      },
     ],
   },
   {
@@ -204,8 +219,16 @@ export const INITIAL_LOOKBOOK: LookbookScene[] = [
     location: 'საქართველოს მატიანე',
     caption: 'ცისფერი ოვერსაიზ სვითშერთი საავტორო პოეტური წარწერით',
     image: './photos/934556127_982730841242241_4731941795320984160_n.jpg',
-    hotspots: [
-      { id: 'hs-5', productId: 'prod-sky-blue-shirt', x: 54, y: 58, tag: 'მაისური' },
+    zones: [
+      {
+        id: 'zn-blue-shirt',
+        productId: 'prod-sky-blue-shirt',
+        tag: 'მაისური',
+        left: 24,
+        top: 38,
+        width: 60,
+        height: 46,
+      },
     ],
   },
   {
@@ -214,8 +237,16 @@ export const INITIAL_LOOKBOOK: LookbookScene[] = [
     location: 'საქართველოს მატიანე',
     caption: 'მინიმალისტური კრემისფერი დიზაინი ბორდოსფერი ვერტიკალური შრიფტით',
     image: './photos/930794177_1161953669631499_3864041369248223899_n.jpg',
-    hotspots: [
-      { id: 'hs-6', productId: 'prod-cream-vertical-shirt', x: 48, y: 69, tag: 'მაისური' },
+    zones: [
+      {
+        id: 'zn-cream-shirt',
+        productId: 'prod-cream-vertical-shirt',
+        tag: 'მაისური',
+        left: 24,
+        top: 50,
+        width: 48,
+        height: 42,
+      },
     ],
   },
   {
@@ -224,8 +255,16 @@ export const INITIAL_LOOKBOOK: LookbookScene[] = [
     location: 'თბილისი',
     caption: 'საფირმო გულის ლოგო მარცხენა მხარეს — იქ, სადაც გულია',
     image: './photos/939242418_1207205368464531_7317729845023669_n.jpg',
-    hotspots: [
-      { id: 'hs-7', productId: 'prod-sky-blue-shirt', x: 55, y: 65, tag: 'მაისური' },
+    zones: [
+      {
+        id: 'zn-blue-front',
+        productId: 'prod-sky-blue-shirt',
+        tag: 'მაისური',
+        left: 28,
+        top: 52,
+        width: 42,
+        height: 42,
+      },
     ],
   },
   {
@@ -234,8 +273,16 @@ export const INITIAL_LOOKBOOK: LookbookScene[] = [
     location: 'საქართველოს მატიანე',
     caption: 'ვარდისფერი სვითშერთი ღვინისფერი გულების ილუსტრაციით',
     image: './photos/935833733_1655228506303385_3752263643807198892_n.jpg',
-    hotspots: [
-      { id: 'hs-8', productId: 'prod-pink-hearts-shirt', x: 48, y: 76, tag: 'მაისური' },
+    zones: [
+      {
+        id: 'zn-pink-hearts',
+        productId: 'prod-pink-hearts-shirt',
+        tag: 'მაისური',
+        left: 30,
+        top: 60,
+        width: 34,
+        height: 35,
+      },
     ],
   },
 ];
@@ -249,7 +296,6 @@ export const INITIAL_ORDERS: Order[] = [
     email: 'nino.beridze@gmail.com',
     city: 'თბილისი',
     address: 'ჭავჭავაძის გამზ. 37, ბინა 14',
-    isB2B: false,
     paymentMethod: 'card',
     status: 'delivered',
     items: [
@@ -276,43 +322,6 @@ export const INITIAL_ORDERS: Order[] = [
     total: 160,
   },
   {
-    id: 'GLD-2026-1043',
-    createdAt: '2026-11-30T11:15:00Z',
-    customerName: 'შპს კრეატივ ჰაბი (გიორგი მაისურაძე)',
-    phone: '+995 599 88 77 12',
-    email: 'orders@creativehub.ge',
-    city: 'თბილისი',
-    address: 'აბაშიძის ქ. 22, ოფისი 4',
-    isB2B: true,
-    companyName: 'შპს კრეატივ ჰაბი',
-    taxId: '405291847',
-    paymentMethod: 'invoice',
-    status: 'processing',
-    items: [
-      {
-        productId: 'prod-white-calligraphy-bag',
-        name: 'მიყვარხარ — თეთრი ეკო ჩანთა',
-        size: 'One Size',
-        quantity: 20,
-        unitPrice: 32,
-        image: './photos/938561793_1459100163054406_4057238954065044431_n.jpg',
-      },
-      {
-        productId: 'prod-cream-vertical-shirt',
-        name: 'მიყვარხარ — კალიგრაფია (კრემისფერი)',
-        size: 'L',
-        quantity: 10,
-        unitPrice: 88,
-        image: './photos/930794177_1161953669631499_3864041369248223899_n.jpg',
-      },
-    ],
-    subtotal: 1520,
-    discount: 0,
-    shipping: 0,
-    total: 1520,
-    notes: 'კორპორატიული საჩუქრები — გთხოვთ გამოგვიგზავნოთ ინვოისი',
-  },
-  {
     id: 'GLD-2026-1044',
     createdAt: '2026-11-30T19:05:00Z',
     customerName: 'მარიამ ჯანელიძე',
@@ -320,7 +329,6 @@ export const INITIAL_ORDERS: Order[] = [
     email: 'mariam.j@mail.ge',
     city: 'ბათუმი',
     address: 'რუსთაველის ქ. 41',
-    isB2B: false,
     paymentMethod: 'cod',
     status: 'new',
     items: [

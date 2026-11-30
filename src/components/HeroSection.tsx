@@ -1,16 +1,25 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowDownRight, Sparkles, ShoppingBag, Eye, MousePointerClick } from 'lucide-react';
+import { ArrowDownRight, Sparkles, Eye, ShoppingBag } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 
 export const HeroSection: React.FC = () => {
   const { lookbook, products, addToCart, setSelectedProduct } = useStore();
   const [activeSlide, setActiveSlide] = useState(0);
-  const [hoveredHotspotId, setHoveredHotspotId] = useState<string | null>(null);
+  const [hoveredZoneId, setHoveredZoneId] = useState<string | null>(null);
+  const [cardHovered, setCardHovered] = useState(false);
 
-  // Use the two dual-item photos in Hero so users immediately experience hovering BOTH shirt & bag
   const heroScenes = lookbook.slice(0, 2);
   const currentScene = heroScenes[activeSlide] || lookbook[0];
+
+  const activeZone =
+    currentScene.zones.find((z) => z.id === hoveredZoneId) ||
+    currentScene.zones[0];
+  const activeProduct = products.find((p) => p.id === activeZone?.productId);
+
+  const scrollTo = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
     <section
@@ -19,16 +28,15 @@ export const HeroSection: React.FC = () => {
     >
       {/* Ambient Animated Background Blobs */}
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="animate-float-slow absolute -top-24 -right-24 w-[520px] h-[520px] rounded-full bg-[#5B162C]/[0.07] blur-3xl" />
+        <div className="animate-float-slow absolute -top-24 -right-24 w-[540px] h-[540px] rounded-full bg-[#5B162C]/[0.07] blur-3xl" />
         <div
-          className="animate-float-slow absolute top-1/2 -left-32 w-[440px] h-[440px] rounded-full bg-[#E9B8C6]/25 blur-3xl"
+          className="animate-float-slow absolute top-1/2 -left-32 w-[460px] h-[460px] rounded-full bg-[#E9B8C6]/25 blur-3xl"
           style={{ animationDelay: '-3.5s' }}
         />
         <div
           className="absolute inset-0 opacity-[0.025]"
           style={{
-            backgroundImage:
-              'radial-gradient(#5B162C 1px, transparent 1px)',
+            backgroundImage: 'radial-gradient(#5B162C 1px, transparent 1px)',
             backgroundSize: '28px 28px',
           }}
         />
@@ -63,7 +71,7 @@ export const HeroSection: React.FC = () => {
                   <motion.svg
                     viewBox="0 0 220 14"
                     fill="none"
-                    className="absolute -bottom-1.5 left-0 w-full h-3 text-[#5B162C]/40"
+                    className="absolute -bottom-1.5 left-0 w-full h-3 text-[#5B162C]/45"
                     initial={{ pathLength: 0, opacity: 0 }}
                     animate={{ pathLength: 1, opacity: 1 }}
                     transition={{ duration: 1.1, delay: 0.55 }}
@@ -89,8 +97,8 @@ export const HeroSection: React.FC = () => {
                 className="text-base sm:text-lg text-[#5C5155] max-w-xl leading-relaxed"
               >
                 საავტორო ქართული კალიგრაფიითა და ილუსტრაციებით შექმნილი ოვერსაიზ
-                მაისურები და ეკო ჩანთები. მიიტანე მაუსი ფოტოზე გამოსახულ ტანსაცმელთან
-                ან ჩანთასთან და აღმოაჩინე დეტალები.
+                მაისურები და ეკო ჩანთები. მიიტანე მაუსი ფოტოზე გამოსახულ მაისურზე
+                ან ჩანთაზე და დააკლიკე დეტალების სანახავად.
               </motion.p>
             </div>
 
@@ -101,29 +109,29 @@ export const HeroSection: React.FC = () => {
               transition={{ duration: 0.7, delay: 0.34 }}
               className="flex flex-wrap items-center gap-3.5"
             >
-              <motion.a
-                href="#catalog"
-                whileHover={{ scale: 1.03, y: -2 }}
-                whileTap={{ scale: 0.97 }}
-                className="group relative overflow-hidden inline-flex items-center gap-2.5 px-7 py-4 rounded-full bg-[#5B162C] text-white font-semibold text-sm shadow-[0_14px_34px_rgba(91,22,44,0.3)] hover:bg-[#3D0D1D] transition-colors"
+              <motion.button
+                onClick={() => scrollTo('catalog')}
+                whileHover={{ scale: 1.04, y: -2 }}
+                whileTap={{ scale: 0.96 }}
+                className="group relative overflow-hidden inline-flex items-center gap-2.5 px-7 py-4 rounded-full bg-[#5B162C] text-white font-semibold text-sm shadow-[0_14px_34px_rgba(91,22,44,0.3)] hover:bg-[#3D0D1D] transition-colors cursor-pointer"
               >
                 <span className="shimmer-line pointer-events-none absolute inset-y-0 w-16 bg-white/25 blur-sm" />
                 <span>კოლექციის ნახვა</span>
                 <ArrowDownRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
-              </motion.a>
+              </motion.button>
 
-              <motion.a
-                href="#lookbook"
-                whileHover={{ scale: 1.03, y: -2 }}
-                whileTap={{ scale: 0.97 }}
-                className="inline-flex items-center gap-2 px-6 py-4 rounded-full bg-white/80 backdrop-blur-md border border-[#5B162C]/20 text-[#5B162C] font-semibold text-sm hover:bg-white transition-colors shadow-sm"
+              <motion.button
+                onClick={() => scrollTo('lookbook')}
+                whileHover={{ scale: 1.04, y: -2 }}
+                whileTap={{ scale: 0.96 }}
+                className="inline-flex items-center gap-2 px-6 py-4 rounded-full bg-white/85 backdrop-blur-md border border-[#5B162C]/20 text-[#5B162C] font-semibold text-sm hover:bg-white transition-colors shadow-sm cursor-pointer"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>ინტერაქტიული ლუქბუქი</span>
-              </motion.a>
+              </motion.button>
             </motion.div>
 
-            {/* Brand Stats / Trust Badges */}
+            {/* Brand Highlights (Clean consumer only, no B2B) */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -138,9 +146,9 @@ export const HeroSection: React.FC = () => {
               </div>
               <div>
                 <div className="font-display text-2xl sm:text-3xl font-semibold text-[#5B162C]">
-                  B2C & B2B
+                  ქართული
                 </div>
-                <div className="text-xs text-[#6E6266] mt-0.5">საცალო და საბითუმო</div>
+                <div className="text-xs text-[#6E6266] mt-0.5">საავტორო დიზაინი</div>
               </div>
               <div>
                 <div className="font-display text-2xl sm:text-3xl font-semibold text-[#5B162C]">
@@ -151,168 +159,60 @@ export const HeroSection: React.FC = () => {
             </motion.div>
           </div>
 
-          {/* Right Interactive Lookbook Showcase */}
+          {/* Right Dot-Free Interactive Editorial Showcase */}
           <motion.div
             initial={{ opacity: 0, scale: 0.94, y: 24 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.85, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-6 relative"
           >
-            <div className="relative mx-auto max-w-[520px]">
-              {/* Floating Interactive Hint Pill */}
-              <motion.div
-                initial={{ opacity: 0, y: -12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.8 }}
-                className="absolute -top-4 left-1/2 -translate-x-1/2 z-30 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#191416]/88 backdrop-blur-md text-white text-xs font-medium shadow-lg whitespace-nowrap"
-              >
-                <MousePointerClick className="w-3.5 h-3.5 text-[#F4B6C2]" />
-                <span>მიიტანე მაუსი წერტილებზე — მაისური & ჩანთა</span>
-              </motion.div>
-
+            <div className="relative mx-auto max-w-[510px]">
               {/* Main Editorial Image Card */}
-              <div className="relative aspect-[3/4] rounded-[2.2rem] overflow-hidden shadow-[0_30px_80px_rgba(91,22,44,0.18)] border-4 border-white bg-[#EDE4D7]">
+              <motion.div
+                onMouseEnter={() => setCardHovered(true)}
+                onMouseLeave={() => {
+                  setCardHovered(false);
+                  setHoveredZoneId(null);
+                }}
+                whileHover={{ y: -4 }}
+                transition={{ duration: 0.45 }}
+                className="relative aspect-[3/4] rounded-[2.4rem] overflow-hidden shadow-[0_32px_85px_rgba(91,22,44,0.18)] border-4 border-white bg-[#EDE4D7]"
+              >
                 <AnimatePresence mode="wait">
                   <motion.img
                     key={currentScene.id}
                     src={currentScene.image}
                     alt={currentScene.title}
-                    initial={{ opacity: 0, scale: 1.06 }}
-                    animate={{ opacity: 1, scale: 1 }}
+                    initial={{ opacity: 0, scale: 1.08 }}
+                    animate={{
+                      opacity: 1,
+                      scale: cardHovered ? 1.05 : 1,
+                    }}
                     exit={{ opacity: 0, scale: 0.98 }}
-                    transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                     className="w-full h-full object-cover"
                   />
                 </AnimatePresence>
 
-                {/* Subtle bottom gradient for legibility */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/45 via-black/15 to-transparent" />
+                {/* Silky Ambient Sheen on Hover */}
+                <motion.div
+                  animate={{ opacity: cardHovered ? 1 : 0 }}
+                  transition={{ duration: 0.5 }}
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#5B162C]/35 via-transparent to-white/15"
+                />
 
-                {/* Interactive Hotspots right on the clothing & bag */}
-                {currentScene.hotspots.map((hs) => {
-                  const prod = products.find((p) => p.id === hs.productId);
-                  if (!prod) return null;
-                  const isOpen = hoveredHotspotId === hs.id;
-                  const openLeft = hs.x > 48;
-
-                  return (
-                    <div
-                      key={hs.id}
-                      style={{ left: `${hs.x}%`, top: `${hs.y}%` }}
-                      className="absolute -translate-x-1/2 -translate-y-1/2 z-20"
-                      onMouseEnter={() => setHoveredHotspotId(hs.id)}
-                      onMouseLeave={() => setHoveredHotspotId(null)}
-                    >
-                      {/* Pulsing Beacon */}
-                      <motion.button
-                        whileHover={{ scale: 1.18 }}
-                        whileTap={{ scale: 0.92 }}
-                        onClick={() =>
-                          setHoveredHotspotId(isOpen ? null : hs.id)
-                        }
-                        className="relative flex items-center justify-center w-9 h-9 rounded-full bg-white/95 text-[#5B162C] shadow-[0_6px_24px_rgba(0,0,0,0.28)] cursor-pointer border-2 border-[#5B162C]"
-                        aria-label={prod.name}
-                      >
-                        <span className="hotspot-ring absolute inset-0 rounded-full border-2 border-white" />
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#5B162C]" />
-                      </motion.button>
-
-                      {/* Floating Mini Label when not hovered */}
-                      {!isOpen && (
-                        <motion.div
-                          initial={{ opacity: 0, y: 4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          className="pointer-events-none absolute top-10 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-black/65 backdrop-blur-md text-white text-[11px] font-medium whitespace-nowrap"
-                        >
-                          {hs.tag} • {prod.price}₾
-                        </motion.div>
-                      )}
-
-                      {/* Ultra-Modern Frosted Glass Tooltip Card */}
-                      <AnimatePresence>
-                        {isOpen && (
-                          <motion.div
-                            initial={{ opacity: 0, scale: 0.86, y: 12 }}
-                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.88, y: 8 }}
-                            transition={{
-                              type: 'spring',
-                              stiffness: 420,
-                              damping: 26,
-                            }}
-                            className={`absolute bottom-12 ${
-                              openLeft ? 'right-0' : 'left-0'
-                            } w-64 sm:w-72 rounded-2xl bg-white/92 backdrop-blur-xl p-4 shadow-[0_24px_60px_rgba(25,20,22,0.26)] border border-white/80 text-left z-30`}
-                          >
-                            <div className="flex items-start justify-between gap-2">
-                              <div>
-                                <span className="inline-block px-2 py-0.5 rounded-full bg-[#5B162C]/10 text-[#5B162C] text-[10px] font-bold uppercase tracking-wider">
-                                  {hs.tag}
-                                </span>
-                                <h4 className="font-semibold text-sm text-[#191416] mt-1 leading-snug">
-                                  {prod.name}
-                                </h4>
-                              </div>
-                              <div className="text-right shrink-0">
-                                <div className="text-base font-extrabold text-[#5B162C]">
-                                  {prod.price} ₾
-                                </div>
-                                {prod.oldPrice && (
-                                  <div className="text-[11px] text-[#8E8286] line-through">
-                                    {prod.oldPrice} ₾
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-
-                            <p className="text-xs text-[#5C5155] mt-2 leading-relaxed line-clamp-2">
-                              {prod.description}
-                            </p>
-
-                            <div className="flex items-center gap-2 mt-3.5">
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  addToCart(prod.id, prod.sizes[0], 1);
-                                }}
-                                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#5B162C] hover:bg-[#3D0D1D] text-white text-xs font-semibold transition-colors cursor-pointer"
-                              >
-                                <ShoppingBag className="w-3.5 h-3.5" />
-                                <span>კალათაში</span>
-                              </button>
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setSelectedProduct(prod);
-                                }}
-                                className="p-2 rounded-xl bg-[#F3ECE4] hover:bg-[#E7DBD0] text-[#5B162C] transition-colors cursor-pointer"
-                                title="დეტალურად"
-                              >
-                                <Eye className="w-4 h-4" />
-                              </button>
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
-                  );
-                })}
-
-                {/* Scene Switcher Overlay */}
-                <div className="absolute bottom-4 inset-x-4 flex items-center justify-end gap-2 z-10">
-                  <div className="text-white text-right mr-2">
-                    <div className="text-xs opacity-85">{currentScene.location}</div>
-                    <div className="font-serif-ka font-semibold text-base">
-                      {currentScene.title}
-                    </div>
+                {/* Top Scene Switcher */}
+                <div className="absolute top-4 inset-x-4 flex items-center justify-between z-20">
+                  <div className="px-3.5 py-1.5 rounded-full bg-black/35 backdrop-blur-md text-white text-[11px] font-medium border border-white/20">
+                    {currentScene.location} • {currentScene.title}
                   </div>
-                  <div className="flex items-center gap-1.5 bg-white/20 backdrop-blur-md p-1 rounded-full border border-white/30">
+                  <div className="flex items-center gap-1 bg-black/35 backdrop-blur-md p-1 rounded-full border border-white/25">
                     {heroScenes.map((scene, idx) => (
                       <button
                         key={scene.id}
                         onClick={() => {
                           setActiveSlide(idx);
-                          setHoveredHotspotId(null);
+                          setHoveredZoneId(null);
                         }}
                         className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                           idx === activeSlide
@@ -325,25 +225,122 @@ export const HeroSection: React.FC = () => {
                     ))}
                   </div>
                 </div>
-              </div>
 
-              {/* Floating Brand Logo Medallion */}
-              <motion.div
-                animate={{ y: [0, -8, 0] }}
-                transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-                className="hidden sm:flex absolute -bottom-5 -left-6 z-20 items-center gap-3 px-4 py-3 rounded-2xl bg-white/95 backdrop-blur-xl shadow-[0_18px_45px_rgba(91,22,44,0.16)] border border-[#5B162C]/10"
-              >
-                <img
-                  src="./photos/logo.jpg"
-                  alt="გულიდან"
-                  className="w-10 h-10 object-contain logo-multiply"
-                />
-                <div>
-                  <div className="text-xs font-bold text-[#5B162C]">გულიდან</div>
-                  <div className="text-[11px] text-[#6E6266]">
-                    ქართული ხელწერა
+                {/* Invisible Luminous Hover Zones over Sweatshirt & Tote Bag (NO UGLY DOTS!) */}
+                {currentScene.zones.map((zone) => {
+                  const prod = products.find((p) => p.id === zone.productId);
+                  if (!prod) return null;
+                  const isFocused = hoveredZoneId === zone.id;
+
+                  return (
+                    <motion.button
+                      key={zone.id}
+                      type="button"
+                      onMouseEnter={() => setHoveredZoneId(zone.id)}
+                      onClick={() => setSelectedProduct(prod)}
+                      style={{
+                        left: `${zone.left}%`,
+                        top: `${zone.top}%`,
+                        width: `${zone.width}%`,
+                        height: `${zone.height}%`,
+                      }}
+                      className="absolute z-10 rounded-[1.8rem] cursor-pointer focus:outline-none group"
+                      aria-label={`${zone.tag} — ${prod.name}`}
+                    >
+                      {/* Soft Luminous Editorial Frame when mouse glides over shirt or bag */}
+                      <motion.div
+                        initial={false}
+                        animate={{
+                          opacity: isFocused ? 1 : 0,
+                          scale: isFocused ? 1 : 0.94,
+                        }}
+                        transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                        className="w-full h-full rounded-[1.8rem] border-2 border-white/85 bg-white/12 backdrop-blur-[1.5px] shadow-[0_0_40px_rgba(255,255,255,0.35),inset_0_0_24px_rgba(255,255,255,0.2)] flex items-center justify-center"
+                      >
+                        <motion.span
+                          initial={false}
+                          animate={{
+                            y: isFocused ? 0 : 8,
+                            opacity: isFocused ? 1 : 0,
+                          }}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 text-[#5B162C] text-[11px] font-bold shadow-lg whitespace-nowrap"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>{zone.tag} • {prod.price}₾</span>
+                        </motion.span>
+                      </motion.div>
+                    </motion.button>
+                  );
+                })}
+
+                {/* Sleek Floating Bottom Glass Dock — Always 100% Readable! */}
+                {activeProduct && (
+                  <div className="absolute bottom-4 inset-x-4 z-20 space-y-2">
+                    {/* Interactive Item Pills (Shirt / Bag) */}
+                    {currentScene.zones.length > 1 && (
+                      <div className="flex items-center gap-2">
+                        {currentScene.zones.map((z) => {
+                          const p = products.find((item) => item.id === z.productId);
+                          if (!p) return null;
+                          const isSelected = activeZone?.id === z.id;
+                          return (
+                            <button
+                              key={z.id}
+                              onMouseEnter={() => setHoveredZoneId(z.id)}
+                              onClick={() => setSelectedProduct(p)}
+                              className={`px-3.5 py-1.5 rounded-full text-xs font-bold backdrop-blur-md transition-all cursor-pointer ${
+                                isSelected
+                                  ? 'bg-[#5B162C] text-white shadow-lg scale-105'
+                                  : 'bg-white/85 text-[#191416] hover:bg-white'
+                              }`}
+                            >
+                              {z.tag} • {p.price}₾
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Clean Glass Info Strip */}
+                    <motion.div
+                      key={activeProduct.id}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.28 }}
+                      className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/92 backdrop-blur-xl shadow-[0_18px_45px_rgba(25,20,22,0.22)] border border-white"
+                    >
+                      <div
+                        onClick={() => setSelectedProduct(activeProduct)}
+                        className="min-w-0 cursor-pointer flex-1"
+                      >
+                        <div className="text-xs font-bold text-[#191416] truncate">
+                          {activeProduct.name}
+                        </div>
+                        <div className="text-[11px] text-[#6E6266] truncate mt-0.5">
+                          {activeProduct.subtitle}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          onClick={() => setSelectedProduct(activeProduct)}
+                          className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#F3ECE4] hover:bg-[#E7DBD0] text-[#5B162C] text-xs font-bold transition-colors cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>ნახვა</span>
+                        </button>
+                        <button
+                          onClick={() =>
+                            addToCart(activeProduct.id, activeProduct.sizes[0], 1)
+                          }
+                          className="p-2 rounded-xl bg-[#5B162C] hover:bg-[#3D0D1D] text-white transition-colors cursor-pointer"
+                          title="კალათაში დამატება"
+                        >
+                          <ShoppingBag className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </motion.div>
                   </div>
-                </div>
+                )}
               </motion.div>
             </div>
           </motion.div>
@@ -362,8 +359,6 @@ export const HeroSection: React.FC = () => {
               <span>მილიონ ვარსკვლავში მაინც შენ გიპოვიდი</span>
               <span>•</span>
               <span>ეკო ტილოს ჩანთები</span>
-              <span>•</span>
-              <span>საცალო და B2B შეკვეთები</span>
               <span>•</span>
               <span>თბილისი, საქართველო</span>
               <span>•</span>

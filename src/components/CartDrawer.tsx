@@ -22,7 +22,6 @@ export const CartDrawer: React.FC = () => {
     setIsCheckoutOpen,
     updateCartQty,
     removeFromCart,
-    getEffectivePrice,
   } = useStore();
 
   const [promoInput, setPromoInput] = useState('');
@@ -32,8 +31,12 @@ export const CartDrawer: React.FC = () => {
     .map((item) => {
       const product = products.find((p) => p.id === item.productId);
       if (!product) return null;
-      const unitPrice = getEffectivePrice(product, item.quantity);
-      return { ...item, product, unitPrice, lineTotal: unitPrice * item.quantity };
+      return {
+        ...item,
+        product,
+        unitPrice: product.price,
+        lineTotal: product.price * item.quantity,
+      };
     })
     .filter(Boolean) as Array<{
     productId: string;
@@ -113,7 +116,7 @@ export const CartDrawer: React.FC = () => {
                   <span className="inline-flex items-center gap-1.5 font-medium">
                     <Truck className="w-3.5 h-3.5 text-[#5B162C]" />
                     {remainingForFreeShipping === 0
-                      ? 'უფასო მიწოდება გააქტიურდა! 🎉'
+                      ? 'უფასო მიწოდება გააქტიურდა! ♥'
                       : `უფასო მიწოდებამდე დარჩა ${remainingForFreeShipping} ₾`}
                   </span>
                   <span className="font-bold text-[#5B162C]">
@@ -184,13 +187,8 @@ export const CartDrawer: React.FC = () => {
                               <Trash2 className="w-4 h-4" />
                             </button>
                           </div>
-                          <div className="flex items-center gap-2 mt-1 text-xs text-[#6E6266]">
-                            <span>ზომა: {item.size}</span>
-                            {item.quantity >= item.product.b2bMinQty && (
-                              <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">
-                                B2B ფასი
-                              </span>
-                            )}
+                          <div className="text-xs text-[#6E6266] mt-1">
+                            ზომა: {item.size}
                           </div>
                         </div>
 
@@ -231,7 +229,6 @@ export const CartDrawer: React.FC = () => {
             {/* Footer Totals & Checkout */}
             {detailedItems.length > 0 && (
               <div className="p-6 bg-white border-t border-[#5B162C]/10 space-y-4">
-                {/* Promo Code */}
                 <div className="flex gap-2">
                   <div className="relative flex-1">
                     <Tag className="w-3.5 h-3.5 text-[#8E8286] absolute left-3 top-1/2 -translate-y-1/2" />
@@ -239,13 +236,13 @@ export const CartDrawer: React.FC = () => {
                       type="text"
                       value={promoInput}
                       onChange={(e) => setPromoInput(e.target.value)}
-                      placeholder={`პრომო კოდი (მაგ: ${settings.promoCode})`}
-                      className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#FAF7F4] border border-[#5B162C]/12 text-xs focus:outline-none focus:border-[#5B162C]"
+                      placeholder={`პრომო კოდი (${settings.promoCode})`}
+                      className="w-full pl-9 pr-3 py-2 rounded-full bg-[#FAF7F4] border border-[#5B162C]/12 text-xs focus:outline-none focus:border-[#5B162C]"
                     />
                   </div>
                   <button
                     onClick={applyPromo}
-                    className="px-4 py-2 rounded-xl bg-[#F3ECE4] hover:bg-[#E7DBD0] text-[#5B162C] text-xs font-bold transition-colors cursor-pointer"
+                    className="px-4 py-2 rounded-full bg-[#F3ECE4] hover:bg-[#E7DBD0] text-[#5B162C] text-xs font-bold transition-colors cursor-pointer"
                   >
                     {promoApplied ? 'გააქტიურდა' : 'გამოყენება'}
                   </button>
@@ -258,7 +255,7 @@ export const CartDrawer: React.FC = () => {
                   </div>
                   {discount > 0 && (
                     <div className="flex justify-between text-emerald-700 font-medium">
-                      <span>პრომო ფასდაკლება (-{settings.promoDiscountPercent}%)</span>
+                      <span>პრომო (-{settings.promoDiscountPercent}%)</span>
                       <span>-{discount} ₾</span>
                     </div>
                   )}

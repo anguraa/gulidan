@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
   CartItem,
+  CustomerUser,
   LookbookScene,
   Order,
   OrderStatus,
@@ -27,14 +28,17 @@ interface StoreContextValue {
   wishlist: string[];
   orders: Order[];
   settings: StoreSettings;
+  currentUser: CustomerUser | null;
   isCartOpen: boolean;
   isCheckoutOpen: boolean;
   isAdminOpen: boolean;
+  isAuthOpen: boolean;
   selectedProduct: Product | null;
   toasts: ToastMessage[];
   setIsCartOpen: (open: boolean) => void;
   setIsCheckoutOpen: (open: boolean) => void;
   setIsAdminOpen: (open: boolean) => void;
+  setIsAuthOpen: (open: boolean) => void;
   setSelectedProduct: (product: Product | null) => void;
   addToCart: (productId: string, size: string, quantity?: number) => void;
   updateCartQty: (productId: string, size: string, delta: number) => void;
@@ -49,17 +53,26 @@ interface StoreContextValue {
   updateSettings: (next: StoreSettings) => void;
   resetDemoData: () => void;
   showToast: (text: string, type?: 'success' | 'info') => void;
-  getEffectivePrice: (product: Product, quantity: number, isB2B?: boolean) => number;
+  registerUser: (data: {
+    name: string;
+    email: string;
+    phone: string;
+    password: string;
+  }) => { ok: boolean; error?: string };
+  loginUser: (email: string, password: string) => { ok: boolean; error?: string };
+  logoutUser: () => void;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
 const STORAGE_KEYS = {
-  products: 'gulidan_products_v1',
-  cart: 'gulidan_cart_v1',
-  wishlist: 'gulidan_wishlist_v1',
-  orders: 'gulidan_orders_v1',
-  settings: 'gulidan_settings_v1',
+  products: 'gulidan_products_v2',
+  cart: 'gulidan_cart_v2',
+  wishlist: 'gulidan_wishlist_v2',
+  orders: 'gulidan_orders_v2',
+  settings: 'gulidan_settings_v2',
+  users: 'gulidan_users_v2',
+  currentUser: 'gulidan_current_user_v2',
 };
 
 function loadFromStorage<T>(key: string, fallback: T): T {
@@ -89,10 +102,17 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [settings, setSettings] = useState<StoreSettings>(() =>
     loadFromStorage(STORAGE_KEYS.settings, INITIAL_SETTINGS)
   );
+  const [users, setUsers] = useState<CustomerUser[]>(() =>
+    loadFromStorage(STORAGE_KEYS.users, [])
+  );
+  const [currentUser, setCurrentUser] = useState<CustomerUser | null>(() =>
+    loadFromStorage(STORAGE_KEYS.currentUser, null)
+  );
 
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [isAdminOpen, setIsAdminOpen] = useState(false);
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
@@ -116,19 +136,20 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(settings));
   }, [settings]);
 
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
+  }, [users]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.currentUser, JSON.stringify(currentUser));
+  }, [currentUser]);
+
   const showToast = (text: string, type: 'success' | 'info' = 'success') => {
     const id = `${Date.now()}-${Math.random()}`;
     setToasts((prev) => [...prev, { id, text, type }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 3200);
-  };
-
-  const getEffectivePrice = (product: Product, quantity: number, isB2B = false) => {
-    if (isB2B || quantity >= product.b2bMinQty) {
-      return product.b2bPrice;
-    }
-    return product.price;
   };
 
   const addToCart = (productId: string, size: string, quantity = 1) => {
@@ -179,6 +200,48 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     });
   };
 
+  const registerUser = (data: {
+    name: string;
+    email: string;
+    phone: string;
+    password: string;
+  }) => {
+    const emailNorm = data.email.trim().toLowerCase();
+    if (users.some((u) => u.email.toLowerCase() === emailNorm)) {
+      return { ok: false, error: 'ეს ელ. ფოსტა უკვე დარეგისტრირებულია.' };
+    }
+    const newUser: CustomerUser = {
+      id: `usr-${Date.now()}`,
+      name: data.name.trim(),
+      email: emailNorm,
+      phone: data.phone.trim(),
+      password: data.password,
+      createdAt: new Date().toISOString(),
+    };
+    setUsers((prev) => [...prev, newUser]);
+    setCurrentUser(newUser);
+    showToast(`კეთილი იყოს შენი მობრძანება, ${newUser.name} ♥`);
+    return { ok: true };
+  };
+
+  const loginUser = (email: string, password: string) => {
+    const emailNorm = email.trim().toLowerCase();
+    const found = users.find(
+      (u) => u.email.toLowerCase() === emailNorm && u.password === password
+    );
+    if (!found) {
+      return { ok: false, error: 'ელ. ფოსტა ან პაროლი არასწორია.' };
+    }
+    setCurrentUser(found);
+    showToast(`გამარჯობა, ${found.name} ♥`);
+    return { ok: true };
+  };
+
+  const logoutUser = () => {
+    setCurrentUser(null);
+    showToast('გახვედი ანგარიშიდან', 'info');
+  };
+
   const addProduct = (productData: Omit<Product, 'id'>) => {
     const newProduct: Product = {
       ...productData,
@@ -204,12 +267,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const newOrder: Order = {
       ...orderData,
       id: `GLD-2026-${orderNumber}`,
+      userId: currentUser?.id,
       createdAt: new Date().toISOString(),
       status: 'new',
     };
     setOrders((prev) => [newOrder, ...prev]);
 
-    // Decrement product stock
     setProducts((prev) =>
       prev.map((prod) => {
         const orderedQty = orderData.items
@@ -256,14 +319,17 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         wishlist,
         orders,
         settings,
+        currentUser,
         isCartOpen,
         isCheckoutOpen,
         isAdminOpen,
+        isAuthOpen,
         selectedProduct,
         toasts,
         setIsCartOpen,
         setIsCheckoutOpen,
         setIsAdminOpen,
+        setIsAuthOpen,
         setSelectedProduct,
         addToCart,
         updateCartQty,
@@ -278,7 +344,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         updateSettings,
         resetDemoData,
         showToast,
-        getEffectivePrice,
+        registerUser,
+        loginUser,
+        logoutUser,
       }}
     >
       {children}

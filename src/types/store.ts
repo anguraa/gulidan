@@ -1,11 +1,5 @@
 export type ProductCategory = 'tshirts' | 'bags' | 'accessories';
 
-export interface ProductHotspot {
-  x: number; // percentage 0-100
-  y: number; // percentage 0-100
-  label: string;
-}
-
 export interface Product {
   id: string;
   name: string;
@@ -13,8 +7,6 @@ export interface Product {
   category: ProductCategory;
   price: number;
   oldPrice?: number;
-  b2bPrice: number;
-  b2bMinQty: number;
   description: string;
   story: string;
   image: string;
@@ -25,16 +17,19 @@ export interface Product {
   stock: number;
   featured: boolean;
   badge?: string;
-  hotspot?: ProductHotspot;
   material: string;
+  pairedProductId?: string; // Matching shirt <-> bag in the same photo/set
 }
 
-export interface LookbookHotspot {
+export interface LookbookZone {
   id: string;
   productId: string;
-  x: number; // % from left
-  y: number; // % from top
   tag: string;
+  // Percentage bounding box over the exact garment or bag (no ugly dots!)
+  left: number;
+  top: number;
+  width: number;
+  height: number;
 }
 
 export interface LookbookScene {
@@ -43,7 +38,7 @@ export interface LookbookScene {
   location: string;
   caption: string;
   image: string;
-  hotspots: LookbookHotspot[];
+  zones: LookbookZone[];
 }
 
 export interface CartItem {
@@ -66,15 +61,13 @@ export interface OrderItemSnapshot {
 export interface Order {
   id: string;
   createdAt: string;
+  userId?: string;
   customerName: string;
   phone: string;
   email: string;
   city: string;
   address: string;
-  isB2B: boolean;
-  companyName?: string;
-  taxId?: string;
-  paymentMethod: 'card' | 'cod' | 'invoice';
+  paymentMethod: 'card' | 'cod';
   status: OrderStatus;
   items: OrderItemSnapshot[];
   subtotal: number;
@@ -84,17 +77,26 @@ export interface Order {
   notes?: string;
 }
 
+export interface CustomerUser {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  password: string;
+  createdAt: string;
+}
+
 export interface StoreSettings {
   brandName: string;
   tagline: string;
   tiktokUrl: string;
   instagramUrl: string;
+  tiktokVideoUrls: string[];
   phone: string;
   email: string;
   city: string;
   shippingFee: number;
   freeShippingThreshold: number;
-  b2bDiscountPercent: number;
   promoCode: string;
   promoDiscountPercent: number;
 }
