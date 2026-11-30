@@ -1,21 +1,15 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowDownRight, Sparkles, Eye, ShoppingBag } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ArrowDownRight, Sparkles } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { InteractiveGarmentPhoto } from './InteractiveGarmentPhoto';
 
 export const HeroSection: React.FC = () => {
-  const { lookbook, products, addToCart, setSelectedProduct } = useStore();
+  const { lookbook, products, setSelectedProduct } = useStore();
   const [activeSlide, setActiveSlide] = useState(0);
-  const [hoveredZoneId, setHoveredZoneId] = useState<string | null>(null);
-  const [cardHovered, setCardHovered] = useState(false);
 
   const heroScenes = lookbook.slice(0, 2);
   const currentScene = heroScenes[activeSlide] || lookbook[0];
-
-  const activeZone =
-    currentScene.zones.find((z) => z.id === hoveredZoneId) ||
-    currentScene.zones[0];
-  const activeProduct = products.find((p) => p.id === activeZone?.productId);
 
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
@@ -131,7 +125,7 @@ export const HeroSection: React.FC = () => {
               </motion.button>
             </motion.div>
 
-            {/* Brand Highlights (Clean consumer only, no B2B) */}
+            {/* Brand Highlights */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -159,61 +153,34 @@ export const HeroSection: React.FC = () => {
             </motion.div>
           </div>
 
-          {/* Right Dot-Free Interactive Editorial Showcase */}
+          {/* Right Organic Box-Free Interactive Editorial Showcase */}
           <motion.div
             initial={{ opacity: 0, scale: 0.94, y: 24 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.85, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-6 relative"
           >
-            <div className="relative mx-auto max-w-[510px]">
-              {/* Main Editorial Image Card */}
-              <motion.div
-                onMouseEnter={() => setCardHovered(true)}
-                onMouseLeave={() => {
-                  setCardHovered(false);
-                  setHoveredZoneId(null);
-                }}
-                whileHover={{ y: -4 }}
-                transition={{ duration: 0.45 }}
-                className="relative aspect-[3/4] rounded-[2.4rem] overflow-hidden shadow-[0_32px_85px_rgba(91,22,44,0.18)] border-4 border-white bg-[#EDE4D7]"
-              >
-                <AnimatePresence mode="wait">
-                  <motion.img
-                    key={currentScene.id}
-                    src={currentScene.image}
-                    alt={currentScene.title}
-                    initial={{ opacity: 0, scale: 1.08 }}
-                    animate={{
-                      opacity: 1,
-                      scale: cardHovered ? 1.05 : 1,
-                    }}
-                    exit={{ opacity: 0, scale: 0.98 }}
-                    transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                    className="w-full h-full object-cover"
-                  />
-                </AnimatePresence>
-
-                {/* Silky Ambient Sheen on Hover */}
-                <motion.div
-                  animate={{ opacity: cardHovered ? 1 : 0 }}
-                  transition={{ duration: 0.5 }}
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#5B162C]/35 via-transparent to-white/15"
+            <div className="relative mx-auto max-w-[500px]">
+              <div className="relative aspect-[3/4] rounded-[2.4rem] overflow-hidden shadow-[0_32px_85px_rgba(91,22,44,0.18)] border-4 border-white bg-[#EDE4D7]">
+                <InteractiveGarmentPhoto
+                  image={currentScene.image}
+                  alt={currentScene.title}
+                  zones={currentScene.zones}
+                  products={products}
+                  onSelectProduct={(p) => setSelectedProduct(p)}
+                  className="w-full h-full"
                 />
 
                 {/* Top Scene Switcher */}
-                <div className="absolute top-4 inset-x-4 flex items-center justify-between z-20">
-                  <div className="px-3.5 py-1.5 rounded-full bg-black/35 backdrop-blur-md text-white text-[11px] font-medium border border-white/20">
+                <div className="absolute top-4 inset-x-4 flex items-center justify-between z-30 pointer-events-none">
+                  <div className="px-3.5 py-1.5 rounded-full bg-black/32 backdrop-blur-md text-white text-[11px] font-medium border border-white/20">
                     {currentScene.location} • {currentScene.title}
                   </div>
-                  <div className="flex items-center gap-1 bg-black/35 backdrop-blur-md p-1 rounded-full border border-white/25">
+                  <div className="pointer-events-auto flex items-center gap-1 bg-black/32 backdrop-blur-md p-1 rounded-full border border-white/25">
                     {heroScenes.map((scene, idx) => (
                       <button
                         key={scene.id}
-                        onClick={() => {
-                          setActiveSlide(idx);
-                          setHoveredZoneId(null);
-                        }}
+                        onClick={() => setActiveSlide(idx)}
                         className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                           idx === activeSlide
                             ? 'bg-white text-[#5B162C] shadow-sm'
@@ -226,122 +193,11 @@ export const HeroSection: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Invisible Luminous Hover Zones over Sweatshirt & Tote Bag (NO UGLY DOTS!) */}
-                {currentScene.zones.map((zone) => {
-                  const prod = products.find((p) => p.id === zone.productId);
-                  if (!prod) return null;
-                  const isFocused = hoveredZoneId === zone.id;
-
-                  return (
-                    <motion.button
-                      key={zone.id}
-                      type="button"
-                      onMouseEnter={() => setHoveredZoneId(zone.id)}
-                      onClick={() => setSelectedProduct(prod)}
-                      style={{
-                        left: `${zone.left}%`,
-                        top: `${zone.top}%`,
-                        width: `${zone.width}%`,
-                        height: `${zone.height}%`,
-                      }}
-                      className="absolute z-10 rounded-[1.8rem] cursor-pointer focus:outline-none group"
-                      aria-label={`${zone.tag} — ${prod.name}`}
-                    >
-                      {/* Soft Luminous Editorial Frame when mouse glides over shirt or bag */}
-                      <motion.div
-                        initial={false}
-                        animate={{
-                          opacity: isFocused ? 1 : 0,
-                          scale: isFocused ? 1 : 0.94,
-                        }}
-                        transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                        className="w-full h-full rounded-[1.8rem] border-2 border-white/85 bg-white/12 backdrop-blur-[1.5px] shadow-[0_0_40px_rgba(255,255,255,0.35),inset_0_0_24px_rgba(255,255,255,0.2)] flex items-center justify-center"
-                      >
-                        <motion.span
-                          initial={false}
-                          animate={{
-                            y: isFocused ? 0 : 8,
-                            opacity: isFocused ? 1 : 0,
-                          }}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 text-[#5B162C] text-[11px] font-bold shadow-lg whitespace-nowrap"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                          <span>{zone.tag} • {prod.price}₾</span>
-                        </motion.span>
-                      </motion.div>
-                    </motion.button>
-                  );
-                })}
-
-                {/* Sleek Floating Bottom Glass Dock — Always 100% Readable! */}
-                {activeProduct && (
-                  <div className="absolute bottom-4 inset-x-4 z-20 space-y-2">
-                    {/* Interactive Item Pills (Shirt / Bag) */}
-                    {currentScene.zones.length > 1 && (
-                      <div className="flex items-center gap-2">
-                        {currentScene.zones.map((z) => {
-                          const p = products.find((item) => item.id === z.productId);
-                          if (!p) return null;
-                          const isSelected = activeZone?.id === z.id;
-                          return (
-                            <button
-                              key={z.id}
-                              onMouseEnter={() => setHoveredZoneId(z.id)}
-                              onClick={() => setSelectedProduct(p)}
-                              className={`px-3.5 py-1.5 rounded-full text-xs font-bold backdrop-blur-md transition-all cursor-pointer ${
-                                isSelected
-                                  ? 'bg-[#5B162C] text-white shadow-lg scale-105'
-                                  : 'bg-white/85 text-[#191416] hover:bg-white'
-                              }`}
-                            >
-                              {z.tag} • {p.price}₾
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-
-                    {/* Clean Glass Info Strip */}
-                    <motion.div
-                      key={activeProduct.id}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.28 }}
-                      className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/92 backdrop-blur-xl shadow-[0_18px_45px_rgba(25,20,22,0.22)] border border-white"
-                    >
-                      <div
-                        onClick={() => setSelectedProduct(activeProduct)}
-                        className="min-w-0 cursor-pointer flex-1"
-                      >
-                        <div className="text-xs font-bold text-[#191416] truncate">
-                          {activeProduct.name}
-                        </div>
-                        <div className="text-[11px] text-[#6E6266] truncate mt-0.5">
-                          {activeProduct.subtitle}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <button
-                          onClick={() => setSelectedProduct(activeProduct)}
-                          className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#F3ECE4] hover:bg-[#E7DBD0] text-[#5B162C] text-xs font-bold transition-colors cursor-pointer"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                          <span>ნახვა</span>
-                        </button>
-                        <button
-                          onClick={() =>
-                            addToCart(activeProduct.id, activeProduct.sizes[0], 1)
-                          }
-                          className="p-2 rounded-xl bg-[#5B162C] hover:bg-[#3D0D1D] text-white transition-colors cursor-pointer"
-                          title="კალათაში დამატება"
-                        >
-                          <ShoppingBag className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </motion.div>
-                  </div>
-                )}
-              </motion.div>
+                {/* Minimal Whisper Hint at Bottom */}
+                <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full bg-black/40 backdrop-blur-md text-white/95 text-[11px] font-medium border border-white/15 whitespace-nowrap">
+                  ✨ მიიტანე მაუსი მაისურზე ან ჩანთაზე
+                </div>
+              </div>
             </div>
           </motion.div>
         </div>

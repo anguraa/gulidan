@@ -2,13 +2,11 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Sparkles,
-  Play,
   Heart,
   ShieldCheck,
   MapPin,
   Phone,
   Mail,
-  Music2,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 
@@ -37,33 +35,6 @@ function extractTikTokVideoId(url: string): string | null {
   return match ? match[1] : null;
 }
 
-const REEL_PREVIEWS = [
-  {
-    id: 'reel-1',
-    title: 'მილიონ ვარსკვლავში',
-    image: './photos/939310017_1725219552641183_7734996386125066983_n.jpg',
-    likes: '2.4K',
-  },
-  {
-    id: 'reel-2',
-    title: 'ქართული კალიგრაფია',
-    image: './photos/938561793_1459100163054406_4057238954065044431_n.jpg',
-    likes: '3.1K',
-  },
-  {
-    id: 'reel-3',
-    title: 'გულიდან — თბილისი',
-    image: './photos/939242418_1207205368464531_7317729845023669_n.jpg',
-    likes: '1.9K',
-  },
-  {
-    id: 'reel-4',
-    title: 'ასომთავრული შრიფტი',
-    image: './photos/930794177_1161953669631499_3864041369248223899_n.jpg',
-    likes: '2.8K',
-  },
-];
-
 export const SocialAndTikTokSection: React.FC = () => {
   const { settings, setIsAdminOpen } = useStore();
   const [burstTarget, setBurstTarget] = useState<'tiktok' | 'instagram' | null>(null);
@@ -72,7 +43,6 @@ export const SocialAndTikTokSection: React.FC = () => {
     .map(extractTikTokVideoId)
     .filter(Boolean) as string[];
 
-  // Launch social link with the magical "გულიდან" Heart-Burst animation!
   const triggerHeartPortal = (platform: 'tiktok' | 'instagram') => {
     setBurstTarget(platform);
     const url = platform === 'tiktok' ? settings.tiktokUrl : settings.instagramUrl;
@@ -84,7 +54,7 @@ export const SocialAndTikTokSection: React.FC = () => {
 
   return (
     <>
-      {/* Heart-Burst Fullscreen Portal Animation when clicking TikTok / Instagram */}
+      {/* Heart-Burst Fullscreen Portal Animation */}
       <AnimatePresence>
         {burstTarget && (
           <motion.div
@@ -93,7 +63,6 @@ export const SocialAndTikTokSection: React.FC = () => {
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[80] bg-[#FAF7F4]/92 backdrop-blur-xl flex flex-col items-center justify-center pointer-events-none"
           >
-            {/* Expanding Heart Rings */}
             {[0, 1, 2].map((ring) => (
               <motion.div
                 key={ring}
@@ -108,7 +77,6 @@ export const SocialAndTikTokSection: React.FC = () => {
               />
             ))}
 
-            {/* Floating mini hearts emerging from the logo */}
             {[-70, -35, 0, 35, 70].map((offsetX, i) => (
               <motion.div
                 key={i}
@@ -126,7 +94,6 @@ export const SocialAndTikTokSection: React.FC = () => {
               </motion.div>
             ))}
 
-            {/* Center Gulidan Heart + Emerging Social Logo */}
             <div className="relative flex flex-col items-center">
               <motion.img
                 src="./photos/logo.jpg"
@@ -158,8 +125,8 @@ export const SocialAndTikTokSection: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* TikTok Video Reels Section */}
-      <section id="tiktok-reels" className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8">
+      {/* Live Real TikTok Videos Embedded Directly on the Site */}
+      <section id="tiktok-reels" className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <motion.div
@@ -170,105 +137,55 @@ export const SocialAndTikTokSection: React.FC = () => {
             >
               <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#5B162C] mb-3">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>ვიდეო ისტორიები</span>
+                <span>ცოცხალი ვიდეოები</span>
               </div>
               <h2 className="font-serif-ka text-3xl sm:text-4xl lg:text-5xl font-bold text-[#191416]">
                 კადრები <span className="text-[#5B162C]">გულიდან</span>
               </h2>
               <p className="text-[#5C5155] mt-2.5 text-sm sm:text-base">
-                ნახე ჩვენი ახალი ვიდეოები და მოძრავი ლუქები — დააკლიკე ნებისმიერ
-                კადრს სრული ვიდეოს სანახავად.
+                უყურე ჩვენს რეალურ ვიდეოებს პირდაპირ საიტზე — გულიდან შექმნილი
+                ემოციები მოძრაობაში.
               </p>
             </motion.div>
 
-            {/* Icon-only TikTok Launch Pill */}
+            {/* Icon-only TikTok Launch Button */}
             <motion.button
-              whileHover={{ scale: 1.07 }}
+              whileHover={{ scale: 1.08, y: -2 }}
               whileTap={{ scale: 0.94 }}
               onClick={() => triggerHeartPortal('tiktok')}
               className="self-start md:self-auto inline-flex items-center gap-2.5 px-5 py-3 rounded-full bg-[#191416] hover:bg-[#5B162C] text-white text-xs font-semibold shadow-lg transition-colors cursor-pointer"
-              aria-label="TikTok ვიდეოები"
+              aria-label="TikTok"
             >
               <TikTokIcon className="w-4.5 h-4.5" />
-              <span>ყველა ვიდეოს ნახვა</span>
+              <span>მეტი ვიდეო</span>
             </motion.button>
           </div>
 
-          {realVideoIds.length > 0 ? (
-            /* Live Embedded TikTok Videos (added from Admin Panel) */
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {realVideoIds.map((vid) => (
-                <div
-                  key={vid}
-                  className="rounded-[2rem] overflow-hidden bg-white shadow-[0_18px_45px_rgba(91,22,44,0.12)] border-2 border-white h-[560px]"
-                >
+          {/* 4-Column Sleek Phone-Framed Live TikTok Players */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {realVideoIds.map((vid, idx) => (
+              <motion.div
+                key={vid}
+                initial={{ opacity: 0, y: 28 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{ delay: idx * 0.09, duration: 0.6 }}
+                whileHover={{ y: -6 }}
+                className="relative rounded-[2.2rem] p-2 bg-white/90 backdrop-blur-md shadow-[0_20px_55px_rgba(91,22,44,0.12)] border border-[#5B162C]/12 overflow-hidden"
+              >
+                <div className="relative w-full h-[540px] rounded-[1.75rem] overflow-hidden bg-[#191416]">
                   <iframe
-                    src={`https://www.tiktok.com/embed/v2/${vid}`}
-                    title={`TikTok video ${vid}`}
+                    src={`https://www.tiktok.com/embed/v2/${vid}?lang=ka-GE`}
+                    title={`გულიდან ვიდეო ${idx + 1}`}
                     className="w-full h-full border-0"
-                    allow="encrypted-media; autoplay; fullscreen"
+                    allow="encrypted-media; autoplay; fullscreen; picture-in-picture"
                     allowFullScreen
+                    loading="lazy"
                   />
                 </div>
-              ))}
-            </div>
-          ) : (
-            /* Cinematic 9:16 Animated Reel Cards that launch TikTok through the Heart Portal */
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
-              {REEL_PREVIEWS.map((reel, idx) => (
-                <motion.button
-                  key={reel.id}
-                  type="button"
-                  initial={{ opacity: 0, y: 28 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: idx * 0.09, duration: 0.6 }}
-                  whileHover={{ y: -8, scale: 1.02 }}
-                  onClick={() => triggerHeartPortal('tiktok')}
-                  className="group relative aspect-[9/15] rounded-[2rem] overflow-hidden bg-[#191416] shadow-[0_16px_45px_rgba(25,20,22,0.14)] border-2 border-white text-left cursor-pointer"
-                >
-                  <motion.img
-                    src={reel.image}
-                    alt={reel.title}
-                    className="w-full h-full object-cover opacity-90 group-hover:scale-110 transition-transform duration-1000"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/25" />
-
-                  {/* Top TikTok Icon Badge */}
-                  <div className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-black/45 backdrop-blur-md text-white flex items-center justify-center border border-white/25">
-                    <TikTokIcon className="w-4 h-4" />
-                  </div>
-
-                  {/* Center Glowing Play Button */}
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <motion.div
-                      whileHover={{ scale: 1.15 }}
-                      className="w-14 h-14 rounded-full bg-white/90 group-hover:bg-[#5B162C] text-[#5B162C] group-hover:text-white flex items-center justify-center shadow-[0_12px_35px_rgba(0,0,0,0.35)] transition-colors"
-                    >
-                      <Play className="w-6 h-6 fill-current ml-0.5" />
-                    </motion.div>
-                  </div>
-
-                  {/* Bottom Reel Info */}
-                  <div className="absolute bottom-4 inset-x-4 text-white space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px] opacity-85">
-                      <span className="inline-flex items-center gap-1">
-                        <Music2 className="w-3 h-3 animate-pulse" />
-                        <span>გულიდან • Reel</span>
-                      </span>
-                      <span className="inline-flex items-center gap-1 font-semibold">
-                        <Heart className="w-3 h-3 fill-current text-[#F8C8D4]" />
-                        {reel.likes}
-                      </span>
-                    </div>
-                    <div className="font-serif-ka font-semibold text-sm sm:text-base leading-snug">
-                      {reel.title}
-                    </div>
-                  </div>
-                </motion.button>
-              ))}
-            </div>
-          )}
+              </motion.div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -281,11 +198,9 @@ export const SocialAndTikTokSection: React.FC = () => {
             viewport={{ once: true }}
             className="relative overflow-hidden rounded-[2.8rem] bg-white/85 backdrop-blur-xl border border-[#5B162C]/12 shadow-[0_24px_70px_rgba(91,22,44,0.1)] px-6 py-12 sm:p-14 text-center"
           >
-            {/* Ambient Glow */}
             <div className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-[#5B162C]/8 blur-3xl" />
 
             <div className="relative z-10 flex flex-col items-center space-y-6">
-              {/* Gulidan Heart Emblem */}
               <motion.div
                 animate={{ scale: [1, 1.05, 1] }}
                 transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
@@ -307,9 +222,8 @@ export const SocialAndTikTokSection: React.FC = () => {
                 </p>
               </div>
 
-              {/* Icon-Only Sculptural Heart-Hover Social Buttons (No raw handle text!) */}
+              {/* Icon-Only Sculptural Heart-Hover Social Buttons */}
               <div className="flex items-center justify-center gap-7 pt-2">
-                {/* TikTok Heart-Portal Button */}
                 <motion.button
                   type="button"
                   whileHover={{ scale: 1.12, y: -6 }}
@@ -324,7 +238,6 @@ export const SocialAndTikTokSection: React.FC = () => {
                   <TikTokIcon className="w-8 h-8 transition-transform duration-300 group-hover:-translate-y-0.5" />
                 </motion.button>
 
-                {/* Instagram Heart-Portal Button */}
                 <motion.button
                   type="button"
                   whileHover={{ scale: 1.12, y: -6 }}
@@ -344,7 +257,7 @@ export const SocialAndTikTokSection: React.FC = () => {
         </div>
       </section>
 
-      {/* Clean Refined Footer */}
+      {/* Footer */}
       <footer className="border-t border-[#5B162C]/10 bg-white/75 backdrop-blur-md pt-14 pb-10 px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-[#5B162C]/10">
@@ -370,7 +283,6 @@ export const SocialAndTikTokSection: React.FC = () => {
                 {settings.tagline}
               </p>
 
-              {/* Icon-Only Footer Social Buttons */}
               <div className="flex items-center gap-3 pt-1">
                 <motion.button
                   whileHover={{ scale: 1.12, y: -2 }}

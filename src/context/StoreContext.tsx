@@ -66,13 +66,13 @@ interface StoreContextValue {
 const StoreContext = createContext<StoreContextValue | null>(null);
 
 const STORAGE_KEYS = {
-  products: 'gulidan_products_v2',
-  cart: 'gulidan_cart_v2',
-  wishlist: 'gulidan_wishlist_v2',
-  orders: 'gulidan_orders_v2',
-  settings: 'gulidan_settings_v2',
-  users: 'gulidan_users_v2',
-  currentUser: 'gulidan_current_user_v2',
+  products: 'gulidan_products_v3',
+  cart: 'gulidan_cart_v3',
+  wishlist: 'gulidan_wishlist_v3',
+  orders: 'gulidan_orders_v3',
+  settings: 'gulidan_settings_v3',
+  users: 'gulidan_users_v3',
+  currentUser: 'gulidan_current_user_v3',
 };
 
 function loadFromStorage<T>(key: string, fallback: T): T {

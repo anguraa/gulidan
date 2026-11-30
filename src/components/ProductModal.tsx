@@ -9,13 +9,15 @@ import {
   Plus,
   ShieldCheck,
   Truck,
-  ArrowLeftRight,
+  Sparkles,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { InteractiveGarmentPhoto } from './InteractiveGarmentPhoto';
 
 export const ProductModal: React.FC = () => {
   const {
     products,
+    lookbook,
     selectedProduct,
     setSelectedProduct,
     addToCart,
@@ -33,7 +35,7 @@ export const ProductModal: React.FC = () => {
       setQty(1);
       setActivePhoto(0);
     }
-  }, [selectedProduct]);
+  }, [selectedProduct?.id]);
 
   if (!selectedProduct) return null;
 
@@ -42,7 +44,12 @@ export const ProductModal: React.FC = () => {
     : [selectedProduct.image];
   const isLiked = wishlist.includes(selectedProduct.id);
 
-  // Matching paired product (e.g., T-Shirt <-> Tote Bag from the same photo!)
+  // Find if the current photo belongs to a dual-item Lookbook scene (T-shirt + Bag!)
+  const matchingScene = lookbook.find(
+    (scene) =>
+      scene.image === photos[activePhoto] && scene.zones.length > 1
+  );
+
   const pairedProduct = selectedProduct.pairedProductId
     ? products.find((p) => p.id === selectedProduct.pairedProductId)
     : undefined;
@@ -57,7 +64,6 @@ export const ProductModal: React.FC = () => {
         className="fixed inset-0 z-50 bg-[#191416]/55 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto"
       >
         <motion.div
-          key={selectedProduct.id}
           initial={{ opacity: 0, scale: 0.93, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.94, y: 16 }}
@@ -67,27 +73,58 @@ export const ProductModal: React.FC = () => {
         >
           <button
             onClick={() => setSelectedProduct(null)}
-            className="absolute top-4 right-4 z-20 p-2.5 rounded-full bg-white/90 hover:bg-white text-[#191416] shadow-md transition-transform hover:rotate-90 cursor-pointer"
+            className="absolute top-4 right-4 z-30 p-2.5 rounded-full bg-white/90 hover:bg-white text-[#191416] shadow-md transition-transform hover:rotate-90 cursor-pointer"
             aria-label="დახურვა"
           >
             <X className="w-5 h-5" />
           </button>
 
           <div className="grid grid-cols-1 md:grid-cols-12">
-            {/* Image Column */}
+            {/* Left Photo Column — Direct Click on Bag or T-Shirt right on the photo! */}
             <div className="md:col-span-6 relative bg-[#EFE6DC] aspect-[4/5] md:aspect-auto">
-              <motion.img
-                key={photos[activePhoto]}
-                initial={{ opacity: 0.6, scale: 1.04 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.45 }}
-                src={photos[activePhoto]}
-                alt={selectedProduct.name}
-                className="w-full h-full object-cover"
-              />
+              {matchingScene ? (
+                <InteractiveGarmentPhoto
+                  image={photos[activePhoto]}
+                  alt={selectedProduct.name}
+                  zones={matchingScene.zones}
+                  products={products}
+                  activeProductId={selectedProduct.id}
+                  showBreathingHintForOther={true}
+                  onSelectProduct={(nextProd) => setSelectedProduct(nextProd)}
+                  className="w-full h-full"
+                />
+              ) : (
+                <motion.img
+                  key={photos[activePhoto]}
+                  initial={{ opacity: 0.6, scale: 1.04 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.45 }}
+                  src={photos[activePhoto]}
+                  alt={selectedProduct.name}
+                  className="w-full h-full object-cover"
+                />
+              )}
 
+              {/* Subtle Interactive Whisper Hint when photo contains BOTH shirt & bag */}
+              {matchingScene && pairedProduct && (
+                <motion.div
+                  key={pairedProduct.id}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 z-30 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-black/52 backdrop-blur-md text-white text-[11.5px] font-medium border border-white/20 whitespace-nowrap shadow-lg"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-[#F8C8D4] animate-pulse" />
+                  <span>
+                    დააკლიკე ფოტოზე{' '}
+                    {pairedProduct.category === 'bags' ? 'ჩანთას' : 'მაისურს'} —
+                    მის სანახავად
+                  </span>
+                </motion.div>
+              )}
+
+              {/* Front / Back Gallery Toggle (when available) */}
               {photos.length > 1 && (
-                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 bg-white/88 backdrop-blur-md p-1.5 rounded-full shadow-md">
+                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex gap-2 bg-white/88 backdrop-blur-md p-1.5 rounded-full shadow-md">
                   {photos.map((src, i) => (
                     <button
                       key={src}
@@ -105,129 +142,110 @@ export const ProductModal: React.FC = () => {
               )}
             </div>
 
-            {/* Info Column */}
+            {/* Right Info Column — Smoothly cross-morphs when clicking Shirt or Bag on the photo! */}
             <div className="md:col-span-6 p-6 sm:p-8 flex flex-col justify-between max-h-[85vh] overflow-y-auto">
-              <div className="space-y-4">
-                <div className="flex items-center gap-2">
-                  <span className="px-3 py-1 rounded-full bg-[#5B162C]/10 text-[#5B162C] text-xs font-bold">
-                    {selectedProduct.category === 'tshirts' ? 'მაისური' : 'ჩანთა'}
-                  </span>
-                  {selectedProduct.badge && (
-                    <span className="px-3 py-1 rounded-full bg-[#5B162C] text-white text-xs font-semibold">
-                      {selectedProduct.badge}
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={selectedProduct.id}
+                  initial={{ opacity: 0, x: 14 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -14 }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  className="space-y-4"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="px-3 py-1 rounded-full bg-[#5B162C]/10 text-[#5B162C] text-xs font-bold">
+                      {selectedProduct.category === 'tshirts'
+                        ? 'მაისური'
+                        : 'ჩანთა'}
                     </span>
-                  )}
-                </div>
+                    {selectedProduct.badge && (
+                      <span className="px-3 py-1 rounded-full bg-[#5B162C] text-white text-xs font-semibold">
+                        {selectedProduct.badge}
+                      </span>
+                    )}
+                  </div>
 
-                <div>
-                  <h3 className="font-serif-ka text-2xl sm:text-3xl font-bold text-[#191416]">
-                    {selectedProduct.name}
-                  </h3>
-                  <p className="text-sm text-[#6E6266] mt-1">
-                    {selectedProduct.subtitle}
+                  <div>
+                    <h3 className="font-serif-ka text-2xl sm:text-3xl font-bold text-[#191416]">
+                      {selectedProduct.name}
+                    </h3>
+                    <p className="text-sm text-[#6E6266] mt-1">
+                      {selectedProduct.subtitle}
+                    </p>
+                  </div>
+
+                  {/* Pricing */}
+                  <div className="flex items-baseline gap-3">
+                    <span className="text-3xl font-extrabold text-[#5B162C]">
+                      {selectedProduct.price} ₾
+                    </span>
+                    {selectedProduct.oldPrice && (
+                      <span className="text-base text-[#9C9094] line-through">
+                        {selectedProduct.oldPrice} ₾
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="text-sm text-[#4C4145] leading-relaxed">
+                    {selectedProduct.description}
                   </p>
-                </div>
 
-                {/* Pricing */}
-                <div className="flex items-baseline gap-3">
-                  <span className="text-3xl font-extrabold text-[#5B162C]">
-                    {selectedProduct.price} ₾
-                  </span>
-                  {selectedProduct.oldPrice && (
-                    <span className="text-base text-[#9C9094] line-through">
-                      {selectedProduct.oldPrice} ₾
-                    </span>
-                  )}
-                </div>
+                  <div className="text-xs text-[#6E6266] italic border-l-2 border-[#5B162C]/40 pl-3">
+                    {selectedProduct.story}
+                  </div>
 
-                <p className="text-sm text-[#4C4145] leading-relaxed">
-                  {selectedProduct.description}
-                </p>
+                  <div className="text-xs text-[#4C4145]">
+                    <strong>მასალა:</strong> {selectedProduct.material}
+                  </div>
 
-                <div className="text-xs text-[#6E6266] italic border-l-2 border-[#5B162C]/40 pl-3">
-                  {selectedProduct.story}
-                </div>
-
-                <div className="text-xs text-[#4C4145]">
-                  <strong>მასალა:</strong> {selectedProduct.material}
-                </div>
-
-                {/* Seamless Switch to Paired T-Shirt / Bag right inside the panel! */}
-                {pairedProduct && (
-                  <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => setSelectedProduct(pairedProduct)}
-                    className="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-white border border-[#5B162C]/18 hover:border-[#5B162C] shadow-sm transition-all cursor-pointer text-left group"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <img
-                        src={pairedProduct.image}
-                        alt={pairedProduct.name}
-                        className="w-11 h-12 rounded-xl object-cover shrink-0 bg-[#F3ECE4]"
-                      />
-                      <div className="min-w-0">
-                        <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#5B162C]">
-                          ამავე ფოტოზე • გადასვლა{' '}
-                          {pairedProduct.category === 'bags'
-                            ? 'ჩანთაზე'
-                            : 'მაისურზე'}
-                        </div>
-                        <div className="text-xs font-semibold text-[#191416] truncate">
-                          {pairedProduct.name} — {pairedProduct.price} ₾
-                        </div>
-                      </div>
+                  {/* Size Picker */}
+                  <div>
+                    <div className="text-xs font-semibold text-[#191416] mb-2">
+                      აირჩიე ზომა
                     </div>
-                    <span className="p-2 rounded-full bg-[#5B162C]/10 text-[#5B162C] group-hover:bg-[#5B162C] group-hover:text-white transition-colors shrink-0">
-                      <ArrowLeftRight className="w-4 h-4" />
+                    <div className="flex flex-wrap gap-2">
+                      {selectedProduct.sizes.map((s) => (
+                        <button
+                          key={s}
+                          onClick={() => setSize(s)}
+                          className={`min-w-11 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                            size === s
+                              ? 'bg-[#5B162C] text-white border-[#5B162C] shadow-md'
+                              : 'bg-white text-[#191416] border-[#5B162C]/15 hover:border-[#5B162C]'
+                          }`}
+                        >
+                          {s}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Quantity */}
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="text-xs font-semibold text-[#191416]">
+                      რაოდენობა
                     </span>
-                  </motion.button>
-                )}
-
-                {/* Size Picker */}
-                <div>
-                  <div className="text-xs font-semibold text-[#191416] mb-2">
-                    აირჩიე ზომა
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedProduct.sizes.map((s) => (
+                    <div className="inline-flex items-center gap-3 bg-white rounded-full border border-[#5B162C]/15 px-2 py-1">
                       <button
-                        key={s}
-                        onClick={() => setSize(s)}
-                        className={`min-w-11 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                          size === s
-                            ? 'bg-[#5B162C] text-white border-[#5B162C] shadow-md'
-                            : 'bg-white text-[#191416] border-[#5B162C]/15 hover:border-[#5B162C]'
-                        }`}
+                        onClick={() => setQty((q) => Math.max(1, q - 1))}
+                        className="p-1.5 rounded-full hover:bg-[#F3ECE4] text-[#5B162C] cursor-pointer"
                       >
-                        {s}
+                        <Minus className="w-3.5 h-3.5" />
                       </button>
-                    ))}
+                      <span className="w-8 text-center text-sm font-bold">
+                        {qty}
+                      </span>
+                      <button
+                        onClick={() => setQty((q) => q + 1)}
+                        className="p-1.5 rounded-full hover:bg-[#F3ECE4] text-[#5B162C] cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
-                </div>
-
-                {/* Quantity */}
-                <div className="flex items-center justify-between pt-1">
-                  <span className="text-xs font-semibold text-[#191416]">
-                    რაოდენობა
-                  </span>
-                  <div className="inline-flex items-center gap-3 bg-white rounded-full border border-[#5B162C]/15 px-2 py-1">
-                    <button
-                      onClick={() => setQty((q) => Math.max(1, q - 1))}
-                      className="p-1.5 rounded-full hover:bg-[#F3ECE4] text-[#5B162C] cursor-pointer"
-                    >
-                      <Minus className="w-3.5 h-3.5" />
-                    </button>
-                    <span className="w-8 text-center text-sm font-bold">{qty}</span>
-                    <button
-                      onClick={() => setQty((q) => q + 1)}
-                      className="p-1.5 rounded-full hover:bg-[#F3ECE4] text-[#5B162C] cursor-pointer"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              </div>
+                </motion.div>
+              </AnimatePresence>
 
               {/* Action Buttons */}
               <div className="mt-6 pt-4 border-t border-[#5B162C]/10 space-y-3">

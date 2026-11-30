@@ -12,7 +12,12 @@ export const INITIAL_SETTINGS: StoreSettings = {
   tagline: 'ქართული დიზაინითა და სიყვარულით შექმნილი ტანსაცმელი და ჩანთები',
   tiktokUrl: SOCIAL_LINKS.tiktok,
   instagramUrl: SOCIAL_LINKS.instagram,
-  tiktokVideoUrls: [],
+  tiktokVideoUrls: [
+    'https://www.tiktok.com/@.gulidan/video/7714029039098268934',
+    'https://www.tiktok.com/@.gulidan/video/7713704093423848722',
+    'https://www.tiktok.com/@.gulidan/video/7713866181882547463',
+    'https://www.tiktok.com/@.gulidan/video/7713867271483100434',
+  ],
   phone: '+995 599 12 34 56',
   email: 'hello@gulidan.ge',
   city: 'თბილისი, საქართველო',
