@@ -24,8 +24,38 @@ export const Navbar: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('top');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [heartBursts, setHeartBursts] = useState<
+    Array<{
+      id: number;
+      x: number;
+      y: number;
+      rotate: number;
+      scale: number;
+      color: string;
+      delay: number;
+    }>
+  >([]);
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  const triggerLogoHearts = () => {
+    const palette = ['#5B162C', '#8A2646', '#D44D7A', '#F48FB1', '#B82952', '#E57399'];
+    const batchId = Date.now();
+    const particles = Array.from({ length: 20 }, (_, i) => ({
+      id: batchId + i,
+      x: (Math.random() - 0.18) * 320,
+      y: 60 + Math.random() * 240,
+      rotate: (Math.random() - 0.5) * 90,
+      scale: 0.65 + Math.random() * 0.95,
+      color: palette[i % palette.length],
+      delay: Math.random() * 0.16,
+    }));
+    setHeartBursts((prev) => [...prev, ...particles]);
+    setTimeout(() => {
+      setHeartBursts((prev) => prev.filter((p) => p.id < batchId || p.id >= batchId + 20));
+    }, 1500);
+    scrollToSection('top');
+  };
 
   useEffect(() => {
     const onScroll = () => {
@@ -72,32 +102,64 @@ export const Navbar: React.FC = () => {
         }`}
       >
         <div className="flex items-center justify-between gap-4">
-          {/* Brand Logo */}
-          <button
-            onClick={() => scrollToSection('top')}
-            className="flex items-center gap-3 group cursor-pointer"
-          >
-            <motion.div
-              whileHover={{ scale: 1.12, rotate: -6 }}
-              whileTap={{ scale: 0.94 }}
-              transition={{ type: 'spring', stiffness: 420, damping: 18 }}
-              className="relative w-10 h-10 rounded-full bg-white shadow-sm border border-[#5B162C]/15 flex items-center justify-center overflow-hidden"
+          {/* Brand Logo with Magical Floating Hearts Burst */}
+          <div className="relative">
+            <button
+              onClick={triggerLogoHearts}
+              className="flex items-center gap-3 group cursor-pointer"
+              title="გულიდან ♥"
             >
-              <img
-                src="./photos/logo.jpg"
-                alt={settings.brandName}
-                className="w-8 h-8 object-contain logo-multiply"
-              />
-            </motion.div>
-            <div className="flex flex-col text-left">
-              <span className="font-serif-ka text-xl font-bold tracking-tight text-[#5B162C] leading-none">
-                {settings.brandName}
-              </span>
-              <span className="text-[10px] uppercase tracking-[0.22em] text-[#6E6266] mt-0.5">
-                Georgian Design
-              </span>
+              <motion.div
+                whileHover={{ scale: 1.14, rotate: -6 }}
+                whileTap={{ scale: 0.86, rotate: 6 }}
+                transition={{ type: 'spring', stiffness: 450, damping: 16 }}
+                className="relative w-10 h-10 rounded-full bg-white shadow-sm border border-[#5B162C]/15 flex items-center justify-center overflow-hidden"
+              >
+                <img
+                  src="./photos/logo.jpg"
+                  alt={settings.brandName}
+                  className="w-8 h-8 object-contain logo-multiply"
+                />
+              </motion.div>
+              <div className="flex flex-col text-left">
+                <span className="font-serif-ka text-xl font-bold tracking-tight text-[#5B162C] leading-none">
+                  {settings.brandName}
+                </span>
+                <span className="text-[10px] uppercase tracking-[0.22em] text-[#6E6266] mt-0.5">
+                  Georgian Design
+                </span>
+              </div>
+            </button>
+
+            {/* Floating Heart Fountain Burst Layer */}
+            <div className="pointer-events-none fixed top-6 left-10 z-[90]">
+              <AnimatePresence>
+                {heartBursts.map((p) => (
+                  <motion.div
+                    key={p.id}
+                    initial={{ x: 0, y: 0, scale: 0, opacity: 1, rotate: 0 }}
+                    animate={{
+                      x: p.x,
+                      y: [0, -35, p.y],
+                      scale: [0, p.scale * 1.25, p.scale * 0.85, 0],
+                      opacity: [0, 1, 0.9, 0],
+                      rotate: p.rotate,
+                    }}
+                    exit={{ opacity: 0 }}
+                    transition={{
+                      duration: 1.35,
+                      delay: p.delay,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    style={{ color: p.color }}
+                    className="absolute"
+                  >
+                    <Heart className="w-5 h-5 fill-current drop-shadow-sm" />
+                  </motion.div>
+                ))}
+              </AnimatePresence>
             </div>
-          </button>
+          </div>
 
           {/* Desktop Navigation with Silky Shared-Layout Active Pill */}
           <nav className="hidden md:flex items-center gap-1 bg-[#FAF7F4]/70 p-1 rounded-full border border-[#5B162C]/8">

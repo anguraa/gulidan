@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Sparkles,
@@ -30,18 +30,131 @@ const InstagramIcon: React.FC<{ className?: string }> = ({ className = 'w-7 h-7'
   </svg>
 );
 
-function extractTikTokVideoId(url: string): string | null {
-  const match = url.match(/video\/(\d+)/);
-  return match ? match[1] : null;
-}
+const CLEAN_VIDEOS = [
+  {
+    id: 'vid-1',
+    src: './videos/video-1.mp4',
+    poster: './photos/939310017_1725219552641183_7734996386125066983_n.jpg',
+  },
+  {
+    id: 'vid-2',
+    src: './videos/video-2.mp4',
+    poster: './photos/938561793_1459100163054406_4057238954065044431_n.jpg',
+  },
+  {
+    id: 'vid-3',
+    src: './videos/video-3.mp4',
+    poster: './photos/935833733_1655228506303385_3752263643807198892_n.jpg',
+  },
+  {
+    id: 'vid-4',
+    src: './videos/video-4.mp4',
+    poster: './photos/930794177_1161953669631499_3864041369248223899_n.jpg',
+  },
+];
+
+const PureHoverVideoCard: React.FC<{
+  src: string;
+  poster: string;
+  index: number;
+}> = ({ src, poster, index }) => {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  const startPlayback = async () => {
+    const v = videoRef.current;
+    if (!v) return;
+    try {
+      v.muted = false;
+      await v.play();
+      setIsPlaying(true);
+    } catch {
+      // If browser blocks unmuted autoplay before first user click, start muted seamlessly
+      try {
+        v.muted = true;
+        await v.play();
+        setIsPlaying(true);
+      } catch {
+        // Ignore
+      }
+    }
+  };
+
+  const stopPlayback = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.pause();
+    setIsPlaying(false);
+  };
+
+  const handleCardClick = async () => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) {
+      v.muted = false;
+      await v.play().catch(() => {});
+      setIsPlaying(true);
+    } else if (v.muted) {
+      v.muted = false;
+    } else {
+      v.pause();
+      setIsPlaying(false);
+    }
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ delay: index * 0.08, duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={{ y: -8, scale: 1.02 }}
+      onMouseEnter={startPlayback}
+      onMouseLeave={stopPlayback}
+      onClick={handleCardClick}
+      className="group relative aspect-[9/16] rounded-[2.2rem] overflow-hidden bg-[#191416] shadow-[0_18px_50px_rgba(91,22,44,0.14)] hover:shadow-[0_30px_75px_rgba(91,22,44,0.28)] border-2 border-white cursor-pointer transition-shadow duration-500"
+    >
+      <video
+        ref={videoRef}
+        src={src}
+        poster={poster}
+        loop
+        playsInline
+        preload="metadata"
+        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+      />
+
+      {/* Subtle Ambient Glow when Playing — Zero UI buttons or TikTok clutter! */}
+      <motion.div
+        animate={{ opacity: isPlaying ? 1 : 0 }}
+        transition={{ duration: 0.35 }}
+        className="pointer-events-none absolute top-4 right-4 flex items-end gap-1 px-2.5 py-2 rounded-full bg-black/35 backdrop-blur-md border border-white/20"
+      >
+        {[0, 1, 2].map((bar) => (
+          <motion.span
+            key={bar}
+            animate={
+              isPlaying
+                ? { height: ['6px', '14px', '8px', '16px', '6px'] }
+                : { height: '6px' }
+            }
+            transition={{
+              duration: 0.9,
+              repeat: Infinity,
+              delay: bar * 0.18,
+              ease: 'easeInOut',
+            }}
+            className="w-[3px] rounded-full bg-white"
+          />
+        ))}
+      </motion.div>
+    </motion.div>
+  );
+};
 
 export const SocialAndTikTokSection: React.FC = () => {
   const { settings, setIsAdminOpen } = useStore();
   const [burstTarget, setBurstTarget] = useState<'tiktok' | 'instagram' | null>(null);
-
-  const realVideoIds = (settings.tiktokVideoUrls || [])
-    .map(extractTikTokVideoId)
-    .filter(Boolean) as string[];
 
   const triggerHeartPortal = (platform: 'tiktok' | 'instagram') => {
     setBurstTarget(platform);
@@ -125,7 +238,7 @@ export const SocialAndTikTokSection: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* Live Real TikTok Videos Embedded Directly on the Site */}
+      {/* Pure Clean Hover-to-Play Video Gallery (Zero TikTok Chrome!) */}
       <section id="tiktok-reels" className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
@@ -137,53 +250,25 @@ export const SocialAndTikTokSection: React.FC = () => {
             >
               <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#5B162C] mb-3">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>ცოცხალი ვიდეოები</span>
+                <span>ცოცხალი კადრები</span>
               </div>
               <h2 className="font-serif-ka text-3xl sm:text-4xl lg:text-5xl font-bold text-[#191416]">
                 კადრები <span className="text-[#5B162C]">გულიდან</span>
               </h2>
               <p className="text-[#5C5155] mt-2.5 text-sm sm:text-base">
-                უყურე ჩვენს რეალურ ვიდეოებს პირდაპირ საიტზე — გულიდან შექმნილი
-                ემოციები მოძრაობაში.
+                მიიტანე მაუსი ნებისმიერ ვიდეოზე — ავტომატურად ჩაირთვება მუსიკით.
               </p>
             </motion.div>
-
-            {/* Icon-only TikTok Launch Button */}
-            <motion.button
-              whileHover={{ scale: 1.08, y: -2 }}
-              whileTap={{ scale: 0.94 }}
-              onClick={() => triggerHeartPortal('tiktok')}
-              className="self-start md:self-auto inline-flex items-center gap-2.5 px-5 py-3 rounded-full bg-[#191416] hover:bg-[#5B162C] text-white text-xs font-semibold shadow-lg transition-colors cursor-pointer"
-              aria-label="TikTok"
-            >
-              <TikTokIcon className="w-4.5 h-4.5" />
-              <span>მეტი ვიდეო</span>
-            </motion.button>
           </div>
 
-          {/* 4-Column Sleek Phone-Framed Live TikTok Players */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {realVideoIds.map((vid, idx) => (
-              <motion.div
-                key={vid}
-                initial={{ opacity: 0, y: 28 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{ delay: idx * 0.09, duration: 0.6 }}
-                whileHover={{ y: -6 }}
-                className="relative rounded-[2.2rem] p-2 bg-white/90 backdrop-blur-md shadow-[0_20px_55px_rgba(91,22,44,0.12)] border border-[#5B162C]/12 overflow-hidden"
-              >
-                <div className="relative w-full h-[540px] rounded-[1.75rem] overflow-hidden bg-[#191416]">
-                  <iframe
-                    src={`https://www.tiktok.com/embed/v2/${vid}?lang=ka-GE`}
-                    title={`გულიდან ვიდეო ${idx + 1}`}
-                    className="w-full h-full border-0"
-                    allow="encrypted-media; autoplay; fullscreen; picture-in-picture"
-                    allowFullScreen
-                    loading="lazy"
-                  />
-                </div>
-              </motion.div>
+            {CLEAN_VIDEOS.map((vid, idx) => (
+              <PureHoverVideoCard
+                key={vid.id}
+                src={vid.src}
+                poster={vid.poster}
+                index={idx}
+              />
             ))}
           </div>
         </div>
@@ -322,7 +407,7 @@ export const SocialAndTikTokSection: React.FC = () => {
                 </li>
                 <li>
                   <a href="#tiktok-reels" className="hover:text-[#5B162C] transition-colors">
-                    ვიდეო ისტორიები
+                    ცოცხალი კადრები
                   </a>
                 </li>
                 <li>
