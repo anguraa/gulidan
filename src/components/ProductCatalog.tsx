@@ -296,16 +296,16 @@ export const ProductCatalog: React.FC = () => {
         </motion.div>
 
         {/* Filter Bar */}
-        <div className="relative z-20 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 mb-10 bg-white/85 backdrop-blur-md p-3 rounded-[2rem] border border-[#5B162C]/10 shadow-sm">
+        <div className="relative z-20 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 sm:gap-4 mb-7 sm:mb-10 bg-white/85 backdrop-blur-md p-2.5 sm:p-3 rounded-[1.6rem] sm:rounded-[2rem] border border-[#5B162C]/10 shadow-sm">
           {/* Animated Category Tabs */}
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
             {tabs.map((tab) => {
               const active = activeTab === tab.id;
               return (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative px-5 py-2.5 rounded-full text-sm font-semibold transition-colors cursor-pointer ${
+                  className={`relative px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active ? 'text-white' : 'text-[#4C4145] hover:text-[#5B162C]'
                   }`}
                 >
@@ -318,7 +318,7 @@ export const ProductCatalog: React.FC = () => {
                   )}
                   <span className="relative z-10">{tab.label}</span>
                   <span
-                    className={`relative z-10 ml-2 text-xs ${
+                    className={`relative z-10 ml-1.5 sm:ml-2 text-[11px] sm:text-xs ${
                       active ? 'text-white/80' : 'text-[#8E8286]'
                     }`}
                   >
@@ -330,15 +330,15 @@ export const ProductCatalog: React.FC = () => {
           </div>
 
           {/* Search & Custom Styled Rounded Sort Dropdown */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-            <div className="relative flex-1 sm:w-56">
-              <Search className="w-4 h-4 text-[#8E8286] absolute left-4 top-1/2 -translate-y-1/2" />
+          <div className="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-2.5">
+            <div className="relative sm:w-56">
+              <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#8E8286] absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="ძებნა..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-full bg-[#FAF7F4] border border-[#5B162C]/12 text-sm text-[#191416] placeholder:text-[#8E8286] focus:outline-none focus:border-[#5B162C] transition-colors"
+                className="w-full pl-9 sm:pl-10 pr-3 sm:pr-4 py-2 sm:py-2.5 rounded-full bg-[#FAF7F4] border border-[#5B162C]/12 text-xs sm:text-sm text-[#191416] placeholder:text-[#8E8286] focus:outline-none focus:border-[#5B162C] transition-colors"
               />
             </div>
 
@@ -348,7 +348,7 @@ export const ProductCatalog: React.FC = () => {
                 whileTap={{ scale: 0.97 }}
                 type="button"
                 onClick={() => setSortMenuOpen((o) => !o)}
-                className="w-full sm:w-56 flex items-center justify-between gap-2 px-4 py-2.5 rounded-full bg-[#FAF7F4] hover:bg-[#F3ECE4] border border-[#5B162C]/15 text-sm font-medium text-[#191416] transition-colors cursor-pointer"
+                className="w-full sm:w-56 flex items-center justify-between gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-full bg-[#FAF7F4] hover:bg-[#F3ECE4] border border-[#5B162C]/15 text-xs sm:text-sm font-medium text-[#191416] transition-colors cursor-pointer"
               >
                 <span className="inline-flex items-center gap-2 truncate">
                   <SlidersHorizontal className="w-3.5 h-3.5 text-[#5B162C] shrink-0" />

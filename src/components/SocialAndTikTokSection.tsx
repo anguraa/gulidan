@@ -348,7 +348,7 @@ export const SocialAndTikTokSection: React.FC = () => {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-[#5B162C]/10 bg-white/75 backdrop-blur-md pt-14 pb-10 px-4 sm:px-6 lg:px-8">
+      <footer className="border-t border-[#5B162C]/10 bg-white/75 backdrop-blur-md pt-12 pb-24 md:pt-14 md:pb-10 px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-[#5B162C]/10">
             <div className="md:col-span-5 space-y-4">

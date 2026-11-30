@@ -73,7 +73,7 @@ export const ProductModal: React.FC = () => {
         >
           <button
             onClick={() => setSelectedProduct(null)}
-            className="fixed sm:absolute top-3 right-3 sm:top-4 sm:right-4 z-40 p-2.5 rounded-full bg-white/95 hover:bg-white text-[#191416] shadow-md transition-transform hover:rotate-90 cursor-pointer"
+            className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 z-40 p-2.5 rounded-full bg-white/95 hover:bg-white text-[#191416] shadow-md transition-transform hover:rotate-90 cursor-pointer"
             aria-label="დახურვა"
           >
             <X className="w-5 h-5" />
@@ -143,7 +143,7 @@ export const ProductModal: React.FC = () => {
             </div>
 
             {/* Right Info Column — Smoothly cross-morphs when clicking Shirt or Bag on the photo! */}
-            <div className="md:col-span-6 p-6 sm:p-8 flex flex-col justify-between max-h-[85vh] overflow-y-auto">
+            <div className="md:col-span-6 p-5 sm:p-8 flex flex-col justify-between md:max-h-[85vh] md:overflow-y-auto">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={selectedProduct.id}
