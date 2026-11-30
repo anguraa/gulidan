@@ -1,0 +1,351 @@
+import React, { useMemo, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Heart, ShoppingBag, Eye, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { useStore } from '../context/StoreContext';
+import { Product, ProductCategory } from '../types/store';
+
+type FilterTab = 'all' | ProductCategory;
+
+const ProductCard: React.FC<{ product: Product; index: number }> = ({
+  product,
+  index,
+}) => {
+  const { wishlist, toggleWishlist, addToCart, setSelectedProduct } = useStore();
+  const [hovered, setHovered] = useState(false);
+  const [selectedSize, setSelectedSize] = useState(product.sizes[0] || 'M');
+
+  const isLiked = wishlist.includes(product.id);
+
+  return (
+    <motion.article
+      layout
+      initial={{ opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.92 }}
+      viewport={{ once: true, margin: '-40px' }}
+      transition={{ duration: 0.55, delay: (index % 4) * 0.07 }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      className="group relative flex flex-col rounded-[1.8rem] bg-white border border-[#5B162C]/8 shadow-[0_8px_30px_rgba(25,20,22,0.04)] hover:shadow-[0_24px_60px_rgba(91,22,44,0.14)] transition-all duration-500 overflow-hidden"
+    >
+      {/* Image Frame */}
+      <div
+        onClick={() => setSelectedProduct(product)}
+        className="relative aspect-[3/4] overflow-hidden bg-[#F3ECE4] cursor-pointer"
+      >
+        <motion.img
+          src={product.image}
+          alt={product.name}
+          animate={{ scale: hovered ? 1.07 : 1 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full h-full object-cover"
+        />
+
+        {/* Optional Front/Back Hover Swap */}
+        {product.hoverImage && (
+          <motion.img
+            src={product.hoverImage}
+            alt={`${product.name} წინა ხედი`}
+            initial={false}
+            animate={{ opacity: hovered ? 1 : 0, scale: hovered ? 1.04 : 1 }}
+            transition={{ duration: 0.5 }}
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        )}
+
+        {/* Top Badges */}
+        <div className="absolute top-3.5 left-3.5 right-3.5 flex items-start justify-between z-10">
+          <div className="flex flex-col gap-1.5">
+            {product.badge && (
+              <span className="px-3 py-1 rounded-full bg-[#5B162C] text-white text-[10.5px] font-semibold tracking-wide shadow-md">
+                {product.badge}
+              </span>
+            )}
+            <span className="px-2.5 py-0.5 rounded-full bg-white/88 backdrop-blur-md text-[#191416] text-[10px] font-semibold self-start">
+              {product.category === 'tshirts' ? 'მაისური' : 'ჩანთა'}
+            </span>
+          </div>
+
+          <motion.button
+            whileHover={{ scale: 1.15 }}
+            whileTap={{ scale: 0.85 }}
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleWishlist(product.id);
+            }}
+            className={`p-2.5 rounded-full backdrop-blur-md shadow-sm transition-colors cursor-pointer ${
+              isLiked
+                ? 'bg-[#5B162C] text-white'
+                : 'bg-white/85 text-[#5B162C] hover:bg-white'
+            }`}
+            aria-label="რჩეულებში დამატება"
+          >
+            <Heart className={`w-4 h-4 ${isLiked ? 'fill-current' : ''}`} />
+          </motion.button>
+        </div>
+
+        {/* Animated Hover Overlay with Price, Description & Quick-Add */}
+        <AnimatePresence>
+          {hovered && (
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 20 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="absolute inset-x-3 bottom-3 rounded-2xl bg-white/93 backdrop-blur-xl p-3.5 shadow-[0_18px_40px_rgba(25,20,22,0.22)] border border-white z-20"
+            >
+              <p className="text-[11.5px] text-[#4C4145] leading-relaxed line-clamp-2 mb-2.5">
+                {product.description}
+              </p>
+
+              {/* Quick Size Selector */}
+              <div className="flex flex-wrap items-center gap-1 mb-2.5">
+                {product.sizes.map((sz) => (
+                  <button
+                    key={sz}
+                    onClick={() => setSelectedSize(sz)}
+                    className={`px-2 py-0.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
+                      selectedSize === sz
+                        ? 'bg-[#5B162C] text-white'
+                        : 'bg-[#F3ECE4] text-[#4C4145] hover:bg-[#E7DBD0]'
+                    }`}
+                  >
+                    {sz}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => addToCart(product.id, selectedSize, 1)}
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#5B162C] hover:bg-[#3D0D1D] text-white text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  <ShoppingBag className="w-3.5 h-3.5" />
+                  <span>კალათაში • {product.price}₾</span>
+                </button>
+                <button
+                  onClick={() => setSelectedProduct(product)}
+                  className="p-2 rounded-xl bg-[#F3ECE4] hover:bg-[#E7DBD0] text-[#5B162C] transition-colors cursor-pointer"
+                  title="დეტალები"
+                >
+                  <Eye className="w-4 h-4" />
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Card Body */}
+      <div className="p-4.5 flex-1 flex flex-col justify-between">
+        <div>
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <div className="flex items-center gap-1.5">
+              <span
+                className="w-3 h-3 rounded-full border border-black/15"
+                style={{ backgroundColor: product.colorHex }}
+              />
+              <span className="text-[11px] text-[#6E6266]">{product.colorName}</span>
+            </div>
+            <span className="text-[10.5px] font-medium text-[#7A1E3B] bg-[#5B162C]/6 px-2 py-0.5 rounded-full">
+              B2B: {product.b2bPrice}₾
+            </span>
+          </div>
+
+          <h3
+            onClick={() => setSelectedProduct(product)}
+            className="font-semibold text-[15px] text-[#191416] group-hover:text-[#5B162C] transition-colors cursor-pointer leading-snug"
+          >
+            {product.name}
+          </h3>
+          <p className="text-xs text-[#6E6266] mt-0.5 line-clamp-1">
+            {product.subtitle}
+          </p>
+        </div>
+
+        <div className="flex items-center justify-between mt-4 pt-3 border-t border-[#5B162C]/8">
+          <div className="flex items-baseline gap-2">
+            <span className="text-lg font-extrabold text-[#5B162C]">
+              {product.price} ₾
+            </span>
+            {product.oldPrice && (
+              <span className="text-xs text-[#9C9094] line-through">
+                {product.oldPrice} ₾
+              </span>
+            )}
+          </div>
+
+          <button
+            onClick={() => addToCart(product.id, selectedSize, 1)}
+            className="sm:hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#5B162C] text-white text-xs font-semibold"
+          >
+            <ShoppingBag className="w-3.5 h-3.5" />
+            <span>ყიდვა</span>
+          </button>
+
+          <span className="hidden sm:inline-block text-[11px] text-[#6E6266]">
+            მარაგშია: {product.stock}
+          </span>
+        </div>
+      </div>
+    </motion.article>
+  );
+};
+
+export const ProductCatalog: React.FC = () => {
+  const { products } = useStore();
+  const [activeTab, setActiveTab] = useState<FilterTab>('all');
+  const [search, setSearch] = useState('');
+  const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc'>(
+    'featured'
+  );
+
+  const tabs: { id: FilterTab; label: string; count: number }[] = [
+    { id: 'all', label: 'ყველა', count: products.length },
+    {
+      id: 'tshirts',
+      label: 'მაისურები',
+      count: products.filter((p) => p.category === 'tshirts').length,
+    },
+    {
+      id: 'bags',
+      label: 'ჩანთები',
+      count: products.filter((p) => p.category === 'bags').length,
+    },
+  ];
+
+  const filteredProducts = useMemo(() => {
+    let list = products.filter((p) => {
+      const matchTab = activeTab === 'all' || p.category === activeTab;
+      const q = search.trim().toLowerCase();
+      const matchSearch =
+        !q ||
+        p.name.toLowerCase().includes(q) ||
+        p.subtitle.toLowerCase().includes(q) ||
+        p.description.toLowerCase().includes(q);
+      return matchTab && matchSearch;
+    });
+
+    if (sortBy === 'price-asc') {
+      list = [...list].sort((a, b) => a.price - b.price);
+    } else if (sortBy === 'price-desc') {
+      list = [...list].sort((a, b) => b.price - a.price);
+    }
+    return list;
+  }, [products, activeTab, search, sortBy]);
+
+  return (
+    <section
+      id="catalog"
+      className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-transparent via-[#F5EFE8]/60 to-transparent"
+    >
+      <div className="mx-auto max-w-7xl">
+        {/* Section Heading */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="text-center max-w-2xl mx-auto mb-12"
+        >
+          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#5B162C] mb-3">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>ონლაინ მაღაზია</span>
+          </div>
+          <h2 className="font-serif-ka text-3xl sm:text-4xl lg:text-5xl font-bold text-[#191416]">
+            გულიდან — <span className="text-[#5B162C]">კოლექცია</span>
+          </h2>
+          <p className="text-[#5C5155] mt-3 text-sm sm:text-base">
+            აირჩიე სასურველი მაისური ან ეკო ჩანთა. თითოეული მოდელი ხელმისაწვდომია
+            როგორც საცალო, ისე B2B კორპორატიული შეკვეთით.
+          </p>
+        </motion.div>
+
+        {/* Filter Bar */}
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 mb-10 bg-white/80 backdrop-blur-md p-3 rounded-3xl border border-[#5B162C]/10 shadow-sm">
+          {/* Animated Category Tabs */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {tabs.map((tab) => {
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative px-5 py-2.5 rounded-full text-sm font-semibold transition-colors cursor-pointer ${
+                    active ? 'text-white' : 'text-[#4C4145] hover:text-[#5B162C]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="catalogActiveTab"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-[#5B162C] shadow-md -z-10"
+                    />
+                  )}
+                  <span>{tab.label}</span>
+                  <span
+                    className={`ml-2 text-xs ${
+                      active ? 'text-white/80' : 'text-[#8E8286]'
+                    }`}
+                  >
+                    ({tab.count})
+                  </span>
+                </button>
+              );
+            })}
+            <span className="hidden sm:inline-flex items-center px-3.5 py-2 rounded-full text-xs text-[#8E8286] bg-[#F3ECE4]/70">
+              + მალე: ჰუდები და აქსესუარები
+            </span>
+          </div>
+
+          {/* Search & Sort */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <div className="relative flex-1 sm:w-56">
+              <Search className="w-4 h-4 text-[#8E8286] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="ძებნა..."
+                className="w-full pl-10 pr-4 py-2.5 rounded-full bg-[#FAF7F4] border border-[#5B162C]/12 text-sm text-[#191416] placeholder:text-[#8E8286] focus:outline-none focus:border-[#5B162C]"
+              />
+            </div>
+
+            <div className="relative inline-flex items-center">
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#5B162C] absolute left-3.5 pointer-events-none" />
+              <select
+                value={sortBy}
+                onChange={(e) =>
+                  setSortBy(e.target.value as 'featured' | 'price-asc' | 'price-desc')
+                }
+                className="pl-9 pr-4 py-2.5 rounded-full bg-[#FAF7F4] border border-[#5B162C]/12 text-sm text-[#191416] focus:outline-none focus:border-[#5B162C] cursor-pointer"
+              >
+                <option value="featured">რჩეული</option>
+                <option value="price-asc">ფასი: დაბლიდან მაღლა</option>
+                <option value="price-desc">ფასი: მაღლიდან დაბლა</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        {/* Product Grid */}
+        <motion.div
+          layout
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+        >
+          <AnimatePresence mode="popLayout">
+            {filteredProducts.map((product, idx) => (
+              <ProductCard key={product.id} product={product} index={idx} />
+            ))}
+          </AnimatePresence>
+        </motion.div>
+
+        {filteredProducts.length === 0 && (
+          <div className="text-center py-16 text-[#6E6266]">
+            პროდუქტი ვერ მოიძებნა — სცადე სხვა საძიებო სიტყვა.
+          </div>
+        )}
+      </div>
+    </section>
+  );
+};
