@@ -39,8 +39,26 @@ export const InteractiveGarmentPhoto: React.FC<InteractiveGarmentPhotoProps> = (
     if (!rect) return;
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    mouseX.set(x);
-    mouseY.set(y);
+
+    // Mathematically clamp tooltip inside the card so it NEVER clips on any edge
+    const tooltipW = 224;
+    const tooltipH = 132;
+    const pad = 12;
+
+    let tx = x + 16;
+    if (tx + tooltipW > rect.width - pad) {
+      tx = x - tooltipW - 16;
+    }
+    tx = Math.max(pad, Math.min(rect.width - tooltipW - pad, tx));
+
+    let ty = y + 16;
+    if (ty + tooltipH > rect.height - pad) {
+      ty = y - tooltipH - 16;
+    }
+    ty = Math.max(pad, Math.min(rect.height - tooltipH - pad, ty));
+
+    mouseX.set(tx);
+    mouseY.set(ty);
     setCursorPercent({
       x: (x / rect.width) * 100,
       y: (y / rect.height) * 100,
@@ -56,10 +74,6 @@ export const InteractiveGarmentPhoto: React.FC<InteractiveGarmentPhotoProps> = (
     Boolean(activeProductId) &&
     Boolean(hoveredProduct) &&
     hoveredProduct?.id !== activeProductId;
-
-  // Clamp tooltip side so it never overflows the photo edges
-  const flipLeft = cursorPercent.x > 58;
-  const flipUp = cursorPercent.y > 70;
 
   return (
     <div
@@ -161,11 +175,7 @@ export const InteractiveGarmentPhoto: React.FC<InteractiveGarmentPhotoProps> = (
             transition={{ type: 'spring', stiffness: 420, damping: 28 }}
             className="pointer-events-none absolute top-0 left-0 z-30"
           >
-            <div
-              className={`w-56 sm:w-60 rounded-2xl bg-white/94 backdrop-blur-xl px-4 py-3 shadow-[0_20px_50px_rgba(25,20,22,0.28)] border border-white/90 transition-transform duration-200 ${
-                flipLeft ? '-translate-x-[108%]' : 'translate-x-4'
-              } ${flipUp ? '-translate-y-[115%]' : 'translate-y-4'}`}
-            >
+            <div className="w-56 rounded-2xl bg-white/95 backdrop-blur-xl px-4 py-3 shadow-[0_20px_50px_rgba(25,20,22,0.28)] border border-white/90">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#5B162C]">
                   <Sparkles className="w-3 h-3" />
