@@ -61,19 +61,19 @@ export const ProductModal: React.FC = () => {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         onClick={() => setSelectedProduct(null)}
-        className="fixed inset-0 z-50 bg-[#191416]/55 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto"
+        className="fixed inset-0 z-50 bg-[#191416]/55 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4"
       >
         <motion.div
-          initial={{ opacity: 0, scale: 0.93, y: 20 }}
+          initial={{ opacity: 0, scale: 0.95, y: 40 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.94, y: 16 }}
+          exit={{ opacity: 0, scale: 0.95, y: 30 }}
           transition={{ type: 'spring', stiffness: 380, damping: 28 }}
           onClick={(e) => e.stopPropagation()}
-          className="relative w-full max-w-4xl rounded-[2.2rem] bg-[#FAF7F4] overflow-hidden shadow-[0_32px_90px_rgba(0,0,0,0.3)] border border-white/80 my-auto"
+          className="relative w-full max-w-4xl rounded-t-[2rem] sm:rounded-[2.2rem] bg-[#FAF7F4] overflow-y-auto md:overflow-hidden max-h-[92dvh] shadow-[0_32px_90px_rgba(0,0,0,0.3)] border border-white/80"
         >
           <button
             onClick={() => setSelectedProduct(null)}
-            className="absolute top-4 right-4 z-30 p-2.5 rounded-full bg-white/90 hover:bg-white text-[#191416] shadow-md transition-transform hover:rotate-90 cursor-pointer"
+            className="fixed sm:absolute top-3 right-3 sm:top-4 sm:right-4 z-40 p-2.5 rounded-full bg-white/95 hover:bg-white text-[#191416] shadow-md transition-transform hover:rotate-90 cursor-pointer"
             aria-label="დახურვა"
           >
             <X className="w-5 h-5" />
@@ -81,7 +81,7 @@ export const ProductModal: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-12">
             {/* Left Photo Column — Direct Click on Bag or T-Shirt right on the photo! */}
-            <div className="md:col-span-6 relative bg-[#EFE6DC] aspect-[4/5] md:aspect-auto">
+            <div className="md:col-span-6 relative bg-[#EFE6DC] aspect-[4/4.3] md:aspect-auto">
               {matchingScene ? (
                 <InteractiveGarmentPhoto
                   image={photos[activePhoto]}
@@ -111,11 +111,11 @@ export const ProductModal: React.FC = () => {
                   key={pairedProduct.id}
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 z-30 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-black/52 backdrop-blur-md text-white text-[11.5px] font-medium border border-white/20 whitespace-nowrap shadow-lg"
+                  className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 z-30 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/58 backdrop-blur-md text-white text-[10.5px] sm:text-[11.5px] font-medium border border-white/20 max-w-[92%] text-center shadow-lg"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-[#F8C8D4] animate-pulse" />
-                  <span>
-                    დააკლიკე ფოტოზე{' '}
+                  <Sparkles className="w-3.5 h-3.5 text-[#F8C8D4] animate-pulse shrink-0" />
+                  <span className="truncate">
+                    შეეხე ფოტოზე{' '}
                     {pairedProduct.category === 'bags' ? 'ჩანთას' : 'მაისურს'} —
                     მის სანახავად
                   </span>
@@ -257,9 +257,9 @@ export const ProductModal: React.FC = () => {
                       addToCart(selectedProduct.id, size, qty);
                       setSelectedProduct(null);
                     }}
-                    className="flex-1 inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-full bg-[#5B162C] hover:bg-[#3D0D1D] text-white text-sm font-semibold shadow-lg transition-colors cursor-pointer"
+                    className="flex-1 inline-flex items-center justify-center gap-2 py-3.5 px-4 sm:px-6 rounded-full bg-[#5B162C] hover:bg-[#3D0D1D] text-white text-xs sm:text-sm font-semibold shadow-lg transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    <ShoppingBag className="w-4 h-4" />
+                    <ShoppingBag className="w-4 h-4 shrink-0" />
                     <span>
                       კალათაში დამატება • {selectedProduct.price * qty} ₾
                     </span>

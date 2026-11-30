@@ -32,8 +32,8 @@ export const InteractiveLookbook: React.FC = () => {
           </p>
         </motion.div>
 
-        {/* 3-Column Clean Editorial Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+        {/* 2-Column Mobile / 3-Column Desktop Editorial Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-7">
           {lookbook.map((scene, idx) => (
             <motion.div
               key={scene.id}

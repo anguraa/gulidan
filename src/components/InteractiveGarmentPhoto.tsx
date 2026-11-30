@@ -35,6 +35,9 @@ export const InteractiveGarmentPhoto: React.FC<InteractiveGarmentPhotoProps> = (
   const smoothY = useSpring(mouseY, { stiffness: 320, damping: 28, mass: 0.4 });
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (typeof window !== 'undefined' && !window.matchMedia('(hover: hover)').matches) {
+      return;
+    }
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return;
     const x = e.clientX - rect.left;
@@ -163,7 +166,7 @@ export const InteractiveGarmentPhoto: React.FC<InteractiveGarmentPhotoProps> = (
         );
       })}
 
-      {/* Original Cursor-Following Silk Floating Info Pill (appears gracefully when hovering shirt or bag!) */}
+      {/* Original Cursor-Following Silk Floating Info Pill (desktop hover only so mobile taps open modal cleanly!) */}
       <AnimatePresence>
         {hoveredZone && hoveredProduct && (
           <motion.div
@@ -173,7 +176,7 @@ export const InteractiveGarmentPhoto: React.FC<InteractiveGarmentPhotoProps> = (
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.84 }}
             transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-            className="pointer-events-none absolute top-0 left-0 z-30"
+            className="hidden md:block pointer-events-none absolute top-0 left-0 z-30"
           >
             <div className="w-56 rounded-2xl bg-white/95 backdrop-blur-xl px-4 py-3 shadow-[0_20px_50px_rgba(25,20,22,0.28)] border border-white/90">
               <div className="flex items-center justify-between gap-2">

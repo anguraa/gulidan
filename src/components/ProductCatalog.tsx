@@ -43,7 +43,7 @@ const ProductCard: React.FC<{ product: Product; index: number }> = ({
       whileHover={{ y: -6 }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className="group relative flex flex-col rounded-[2rem] bg-white border border-[#5B162C]/8 shadow-[0_8px_30px_rgba(25,20,22,0.04)] hover:shadow-[0_26px_65px_rgba(91,22,44,0.16)] transition-shadow duration-500 overflow-hidden"
+      className="group relative flex flex-col rounded-[1.4rem] sm:rounded-[2rem] bg-white border border-[#5B162C]/8 shadow-[0_8px_30px_rgba(25,20,22,0.04)] hover:shadow-[0_26px_65px_rgba(91,22,44,0.16)] transition-shadow duration-500 overflow-hidden"
     >
       {/* Image Frame */}
       <div
@@ -104,7 +104,7 @@ const ProductCard: React.FC<{ product: Product; index: number }> = ({
           </motion.button>
         </div>
 
-        {/* Animated Hover Overlay with Quick Size & Add to Cart */}
+        {/* Animated Hover Overlay with Quick Size & Add to Cart (desktop only so mobile taps open detail cleanly) */}
         <AnimatePresence>
           {hovered && (
             <motion.div
@@ -113,7 +113,7 @@ const ProductCard: React.FC<{ product: Product; index: number }> = ({
               exit={{ opacity: 0, y: 20 }}
               transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="absolute inset-x-3 bottom-3 rounded-2xl bg-white/95 backdrop-blur-xl p-3.5 shadow-[0_18px_40px_rgba(25,20,22,0.22)] border border-white z-20"
+              className="hidden md:block absolute inset-x-3 bottom-3 rounded-2xl bg-white/95 backdrop-blur-xl p-3.5 shadow-[0_18px_40px_rgba(25,20,22,0.22)] border border-white z-20"
             >
               <p className="text-[11.5px] text-[#4C4145] leading-relaxed line-clamp-2 mb-2.5">
                 {product.description}
@@ -158,34 +158,36 @@ const ProductCard: React.FC<{ product: Product; index: number }> = ({
       </div>
 
       {/* Card Body */}
-      <div className="p-4.5 flex-1 flex flex-col justify-between">
+      <div className="p-3 sm:p-4.5 flex-1 flex flex-col justify-between">
         <div>
           <div className="flex items-center gap-1.5 mb-1">
             <span
-              className="w-3 h-3 rounded-full border border-black/15"
+              className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full border border-black/15 shrink-0"
               style={{ backgroundColor: product.colorHex }}
             />
-            <span className="text-[11px] text-[#6E6266]">{product.colorName}</span>
+            <span className="text-[10px] sm:text-[11px] text-[#6E6266] truncate">
+              {product.colorName}
+            </span>
           </div>
 
           <h3
             onClick={() => setSelectedProduct(product)}
-            className="font-semibold text-[15px] text-[#191416] group-hover:text-[#5B162C] transition-colors cursor-pointer leading-snug"
+            className="font-semibold text-[12.5px] sm:text-[15px] text-[#191416] group-hover:text-[#5B162C] transition-colors cursor-pointer leading-snug line-clamp-2"
           >
             {product.name}
           </h3>
-          <p className="text-xs text-[#6E6266] mt-0.5 line-clamp-1">
+          <p className="hidden sm:block text-xs text-[#6E6266] mt-0.5 line-clamp-1">
             {product.subtitle}
           </p>
         </div>
 
-        <div className="flex items-center justify-between mt-4 pt-3 border-t border-[#5B162C]/8">
-          <div className="flex items-baseline gap-2">
-            <span className="text-lg font-extrabold text-[#5B162C]">
+        <div className="flex items-center justify-between gap-1 mt-3 sm:mt-4 pt-2.5 sm:pt-3 border-t border-[#5B162C]/8">
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-sm sm:text-lg font-extrabold text-[#5B162C]">
               {product.price} ₾
             </span>
             {product.oldPrice && (
-              <span className="text-xs text-[#9C9094] line-through">
+              <span className="text-[10px] sm:text-xs text-[#9C9094] line-through">
                 {product.oldPrice} ₾
               </span>
             )}
@@ -193,10 +195,18 @@ const ProductCard: React.FC<{ product: Product; index: number }> = ({
 
           <button
             onClick={() => setSelectedProduct(product)}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#FAF7F4] hover:bg-[#5B162C] text-[#5B162C] hover:text-white text-[11px] font-semibold transition-colors cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#FAF7F4] hover:bg-[#5B162C] text-[#5B162C] hover:text-white text-[11px] font-semibold transition-colors cursor-pointer"
           >
             <Eye className="w-3 h-3" />
             <span>დეტალურად</span>
+          </button>
+
+          <button
+            onClick={() => addToCart(product.id, selectedSize, 1)}
+            className="sm:hidden p-2 rounded-full bg-[#5B162C] text-white shadow-sm active:scale-90 transition-transform"
+            aria-label="კალათაში დამატება"
+          >
+            <ShoppingBag className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
@@ -389,10 +399,10 @@ export const ProductCatalog: React.FC = () => {
           </div>
         </div>
 
-        {/* Product Grid */}
+        {/* Product Grid — Sleek 2-column fashion app layout on phones! */}
         <motion.div
           layout
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+          className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6"
         >
           <AnimatePresence mode="popLayout">
             {filteredProducts.map((product, idx) => (

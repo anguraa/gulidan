@@ -112,7 +112,7 @@ const PureHoverVideoCard: React.FC<{
       onMouseEnter={startPlayback}
       onMouseLeave={stopPlayback}
       onClick={handleCardClick}
-      className="group relative aspect-[9/16] rounded-[2.2rem] overflow-hidden bg-[#191416] shadow-[0_18px_50px_rgba(91,22,44,0.14)] hover:shadow-[0_30px_75px_rgba(91,22,44,0.28)] border-2 border-white cursor-pointer transition-shadow duration-500"
+      className="group relative aspect-[9/16] rounded-[1.5rem] sm:rounded-[2.2rem] overflow-hidden bg-[#191416] shadow-[0_14px_40px_rgba(91,22,44,0.14)] hover:shadow-[0_30px_75px_rgba(91,22,44,0.28)] border-2 border-white cursor-pointer transition-shadow duration-500"
     >
       <video
         ref={videoRef}
@@ -256,12 +256,17 @@ export const SocialAndTikTokSection: React.FC = () => {
                 კადრები <span className="text-[#5B162C]">გულიდან</span>
               </h2>
               <p className="text-[#5C5155] mt-2.5 text-sm sm:text-base">
-                მიიტანე მაუსი ნებისმიერ ვიდეოზე — ავტომატურად ჩაირთვება მუსიკით.
+                <span className="hidden md:inline">
+                  მიიტანე მაუსი ნებისმიერ ვიდეოზე — ავტომატურად ჩაირთვება მუსიკით.
+                </span>
+                <span className="md:hidden">
+                  შეეხე ნებისმიერ ვიდეოს — ჩაირთვება მუსიკით.
+                </span>
               </p>
             </motion.div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             {CLEAN_VIDEOS.map((vid, idx) => (
               <PureHoverVideoCard
                 key={vid.id}

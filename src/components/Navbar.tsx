@@ -122,10 +122,10 @@ export const Navbar: React.FC = () => {
                 />
               </motion.div>
               <div className="flex flex-col text-left">
-                <span className="font-serif-ka text-xl font-bold tracking-tight text-[#5B162C] leading-none">
+                <span className="font-serif-ka text-lg sm:text-xl font-bold tracking-tight text-[#5B162C] leading-none">
                   {settings.brandName}
                 </span>
-                <span className="text-[10px] uppercase tracking-[0.22em] text-[#6E6266] mt-0.5">
+                <span className="text-[8.5px] sm:text-[10px] uppercase tracking-[0.18em] sm:tracking-[0.22em] text-[#6E6266] mt-0.5 whitespace-nowrap">
                   Georgian Design
                 </span>
               </div>
